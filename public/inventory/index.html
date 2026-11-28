@@ -348,6 +348,14 @@ tr.drag-over-bottom td{border-bottom:2px solid #1a1a1a!important}
 .inst-link{color:#1a1a1a;text-decoration:none;border-bottom:1px dotted #888}
 .inst-link:hover{border-bottom-color:#1a1a1a;color:#1e40af}
 .ie-table td.num,.ie-table th.num{text-align:right;white-space:nowrap}
+.rep-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-6px 0 10px}
+.rep-bar .sup-sub{margin-right:auto}
+.rep-bar .btn[disabled]{opacity:.45;cursor:default}
+.rep-chk{width:16px!important;height:16px;margin:0;vertical-align:middle;cursor:pointer}
+.rep-actions{display:flex;gap:4px;justify-content:flex-end;white-space:nowrap}
+.ir-table .num{text-align:right;white-space:nowrap}
+.ir-tot td{font-weight:700;border-top:2px solid #111;border-bottom:none}
+.ir-summary td{padding:6px}
 </style>
 </head>
 <body>
@@ -452,9 +460,16 @@ tr.drag-over-bottom td{border-bottom:2px solid #1a1a1a!important}
   <h2 style="margin-bottom:16px">Reports</h2>
   <div id="report-cards" class="cards"></div>
   <div class="sec-label">Cost per foot — completed installs</div>
+  <div class="rep-bar" id="rep-bar">
+    <span class="sup-sub" id="rep-sel-count">Tick jobs to export them together, or use ↓ / 🖨 on a row for one job.</span>
+    <button class="btn btn-sm" onclick="selectReports('all')">Select all</button>
+    <button class="btn btn-sm" onclick="selectReports('none')">Clear</button>
+    <button class="btn btn-sm btn-export" id="rep-csv-btn" onclick="exportInstallReports()" disabled>↓ CSV selected</button>
+    <button class="btn btn-sm" id="rep-print-btn" onclick="openInstallReports()" disabled>🖨 Print selected</button>
+  </div>
   <div class="tbl-wrap" style="margin-bottom:20px">
     <table>
-      <thead><tr><th>Project</th><th>Address</th><th>Date</th><th>Footage</th><th>Material cost</th><th>Cost / ft</th><th>Notes</th></tr></thead>
+      <thead><tr><th style="width:28px"><input type="checkbox" class="rep-chk" id="rep-chk-all" onchange="selectReports(this.checked?'all':'none')" title="Select all"></th><th>Project</th><th>Address</th><th>Date</th><th>Footage</th><th>Material cost</th><th>Cost / ft</th><th>Notes</th><th></th></tr></thead>
       <tbody id="report-tbody"></tbody>
     </table>
   </div>
@@ -909,7 +924,7 @@ function switchDivision(id) {
   activeDiv = id;
   CATS = CATS_BY_DIV[id];
   try { localStorage.setItem(DIV_KEY, id); } catch (e) {}
-  expanded = new Set(); activeCat = 'all'; confirmExtras = []; lastConfirmPid = null; reserveShowAll = false; projSort = 'date';
+  expanded = new Set(); activeCat = 'all'; confirmExtras = []; lastConfirmPid = null; reserveShowAll = false; projSort = 'date'; reportSel = new Set();
   closeModal();
   render();
   loadCatalog(false);
@@ -2529,6 +2544,8 @@ function openInstallDetail(pid) {
     <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:4px"><input type="checkbox" id="ie-adjust" ${instEdit.adjustStock ? 'checked' : ''} onchange="instEdit.adjustStock=this.checked" style="width:auto"> Adjust stock on hand by any quantity changes${recorded ? '' : ' <span class="sup-sub">(off by default — stock was already reduced by the real usage when this job was closed)</span>'}</label>
     <div class="modal-footer">
       <button class="btn btn-danger" onclick="reopenInstall('${pid}')" title="Undo the close-out: puts the job back in Projects as reserved and returns the used quantities to stock">Reopen job</button>
+      <button class="btn btn-export" onclick="exportInstallReports(['${pid}'])" title="Download this job as CSV">↓ CSV</button>
+      <button class="btn" onclick="openInstallReports(['${pid}'])" title="Print / save as PDF">🖨 Print</button>
       <button class="btn" onclick="closeModal()">Cancel</button>
       <button class="btn btn-primary" onclick="saveInstallDetail()">Save changes</button>
     </div>
@@ -2645,12 +2662,14 @@ function renderReports() {
   `;
 
   const tbody = document.getElementById('report-tbody');
+  reportSel = new Set([...reportSel].filter(id => insts.some(i => i.projectId === id)));
   if (!insts.length) {
-    tbody.innerHTML = '<tr><td colspan="7" style="color:#aaa;text-align:center;padding:20px">No completed installs yet.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="9" style="color:#aaa;text-align:center;padding:20px">No completed installs yet.</td></tr>';
   } else {
     tbody.innerHTML = insts.map(inst => {
       const p = state.projects.find(p => p.id === inst.projectId) || {};
-      return `<tr>
+      return `<tr class="rep-row${reportSel.has(inst.projectId) ? ' sel' : ''}">
+        <td><input type="checkbox" class="rep-chk" data-pid="${inst.projectId}" ${reportSel.has(inst.projectId) ? 'checked' : ''} onchange="toggleReportSel('${inst.projectId}',this.checked)" aria-label="Select ${esc(p.name || 'job')}"></td>
         <td style="font-weight:500"><a href="#" class="inst-link" onclick="event.preventDefault();openInstallDetail('${inst.projectId}')">${esc(p.name || 'Unknown')}</a></td>
         <td style="color:#888">${p.address || ''}</td>
         <td style="color:#888">${inst.date}</td>
@@ -2658,9 +2677,14 @@ function renderReports() {
         <td>$${inst.totalCost.toFixed(2)}</td>
         <td style="font-weight:600">${inst.costPerFoot > 0 ? '$' + inst.costPerFoot.toFixed(2) : '—'}</td>
         <td style="color:#888;font-size:12px">${inst.notes || ''}</td>
+        <td><div class="rep-actions">
+          <button class="btn btn-xs btn-export" onclick="exportInstallReports(['${inst.projectId}'])" title="Download this job as CSV">↓</button>
+          <button class="btn btn-xs" onclick="openInstallReports(['${inst.projectId}'])" title="Print / save this job as PDF">🖨</button>
+        </div></td>
       </tr>`;
     }).join('');
   }
+  updateReportSelBar();
 
   // Category breakdown
   const catMap = {};
@@ -2695,6 +2719,165 @@ function renderReports() {
       </tr>`;
     }).join('');
 
+}
+
+/* ── JOB REPORTS (export / print, one or many) ───────────── */
+let reportSel = new Set();
+function toggleReportSel(pid, on) {
+  if (on) reportSel.add(pid); else reportSel.delete(pid);
+  const row = document.querySelector(`#report-tbody .rep-chk[data-pid="${pid}"]`)?.closest('tr');
+  if (row) row.classList.toggle('sel', on);
+  updateReportSelBar();
+}
+function selectReports(which) {
+  reportSel = which === 'all' ? new Set(state.installs.map(i => i.projectId)) : new Set();
+  document.querySelectorAll('#report-tbody .rep-chk').forEach(c => { c.checked = reportSel.has(c.dataset.pid); c.closest('tr')?.classList.toggle('sel', c.checked); });
+  updateReportSelBar();
+}
+function updateReportSelBar() {
+  const n = reportSel.size, total = state.installs.length;
+  const el = document.getElementById('rep-sel-count'); if (!el) return;
+  el.textContent = n ? `${n} of ${total} job${total === 1 ? '' : 's'} selected` : 'Tick jobs to export them together, or use ↓ / 🖨 on a row for one job.';
+  document.getElementById('rep-csv-btn').disabled = !n;
+  document.getElementById('rep-print-btn').disabled = !n;
+  const all = document.getElementById('rep-chk-all');
+  if (all) { all.checked = total > 0 && n === total; all.indeterminate = n > 0 && n < total; }
+}
+// Resolve which installs to report on: explicit ids, else the ticked rows. Keeps table order.
+function reportTargets(pids) {
+  const ids = pids && pids.length ? pids : [...reportSel];
+  return state.installs.filter(i => ids.includes(i.projectId)).map(inst => ({ inst, proj: state.projects.find(p => p.id === inst.projectId) || { id: inst.projectId, name: 'Unknown', items: [] } }));
+}
+function reportLineRows(inst, proj) {
+  const { lines, recorded } = installLines(inst, proj);
+  const rows = lines.map(l => {
+    const g = state.inventory.find(g => g.id === l.groupId);
+    const v = g && g.variants.find(v => v.id === l.variantId);
+    return { cat: g ? catName(g.cat) : '', item: g ? g.name : '(deleted item)', variant: g && !isSingle(g) && v ? v.label : '', unit: g ? g.unit : '', qty: l.qty || 0, reserved: l.reserved != null ? l.reserved : '', cost: l.cost || 0, total: (l.qty || 0) * (l.cost || 0), extra: !!l.extra };
+  });
+  return { rows, recorded, linesTotal: rows.reduce((s, r) => s + r.total, 0) };
+}
+function reportFileStem(targets) {
+  if (targets.length === 1) return 'rally_job_' + String(targets[0].proj.name || 'job').replace(/[^\w]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);
+  return 'rally_jobs_' + targets.length;
+}
+function exportInstallReports(pids) {
+  const targets = reportTargets(pids);
+  if (!targets.length) { alert('Select at least one job first.'); return; }
+  const rows = [];
+  rows.push(['Rally Exterior Solutions — ' + divName() + ' job report' + (targets.length > 1 ? 's' : ''), 'Exported ' + today()]);
+  rows.push([]);
+  if (targets.length > 1) {
+    rows.push(['SUMMARY', 'Project', 'Address', 'Install date', 'Footage (ft)', 'Material cost', 'Cost / ft', 'Notes']);
+    let tf = 0, tc = 0;
+    targets.forEach(({ inst, proj }) => {
+      tf += inst.footage || 0; tc += inst.totalCost || 0;
+      rows.push(['', proj.name || 'Unknown', proj.address || '', inst.date || '', inst.footage || 0, (inst.totalCost || 0).toFixed(2), inst.costPerFoot > 0 ? inst.costPerFoot.toFixed(2) : '', inst.notes || '']);
+    });
+    rows.push(['', 'TOTAL', '', '', tf, tc.toFixed(2), tf > 0 ? (tc / tf).toFixed(2) : '', '']);
+    rows.push([]);
+  }
+  targets.forEach(({ inst, proj }) => {
+    const { rows: lr, recorded, linesTotal } = reportLineRows(inst, proj);
+    rows.push(['JOB', proj.name || 'Unknown']);
+    rows.push(['Address', proj.address || '']);
+    rows.push(['Install date', inst.date || '']);
+    rows.push(['Footage (ft)', inst.footage || 0]);
+    rows.push(['Material cost', (inst.totalCost || 0).toFixed(2)]);
+    rows.push(['Cost / ft', inst.costPerFoot > 0 ? inst.costPerFoot.toFixed(2) : '']);
+    if (inst.notes) rows.push(['Notes', inst.notes]);
+    if (!recorded) rows.push(['Note', 'Closed before per-item usage was recorded; quantities below are what was reserved.']);
+    rows.push(['Category', 'Item', 'Variant', 'Unit', 'Used', 'Reserved', 'Unit cost', 'Line total', 'Added at close-out']);
+    lr.forEach(r => rows.push([r.cat, r.item, r.variant, r.unit, r.qty, r.reserved, r.cost.toFixed(4), r.total.toFixed(2), r.extra ? 'yes' : '']));
+    rows.push(['', '', '', '', '', '', 'Lines total', linesTotal.toFixed(2), '']);
+    rows.push([]);
+  });
+  const csv = rows.map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\n');
+  dl(reportFileStem(targets) + '_' + today() + '.csv', 'text/csv', csv);
+}
+function installReportHtml({ inst, proj }) {
+  const { rows, recorded, linesTotal } = reportLineRows(inst, proj);
+  const d = inst.date ? new Date(inst.date + 'T12:00:00') : null;
+  const dateStr = d && !isNaN(d) ? d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : 'Date not set';
+  const byCat = {};
+  rows.forEach(r => (byCat[r.cat] = byCat[r.cat] || []).push(r));
+  const body = Object.keys(byCat).map(cat => `
+      <tr class="js-cat"><td colspan="5">${esc(cat || 'Other')}</td></tr>
+      ${byCat[cat].map(r => `<tr>
+        <td>${esc(r.item)}${r.variant ? ` <span class="js-sub">${esc(r.variant)}</span>` : ''}${r.extra ? ' <span class="js-sub">· added at close-out</span>' : ''}</td>
+        <td class="num"><strong>${r.qty}</strong> <span class="js-sub">${esc(unitWord(r.unit, r.qty))}</span></td>
+        <td class="num js-sub">${r.reserved !== '' ? r.reserved : '—'}</td>
+        <td class="num">${money(r.cost)}</td>
+        <td class="num">${money(r.total)}</td>
+      </tr>`).join('')}`).join('');
+  return `<section class="js-page">
+    <header class="js-head">
+      <div>
+        <div class="js-brand">Rally Exterior Solutions <span>· ${esc(divName())} · Job report</span></div>
+        <h1 class="js-title">${esc(proj.name || 'Unknown')}</h1>
+        <div class="js-meta">${esc(proj.address || 'No address')}</div>
+      </div>
+      <div class="js-facts">
+        <div><span>Installed</span>${esc(dateStr)}</div>
+        <div><span>Footage</span>${inst.footage ? inst.footage + ' ft' : '—'}</div>
+        <div><span>Material cost</span>${money(inst.totalCost || 0)}</div>
+        <div><span>Cost / ft</span>${inst.costPerFoot > 0 ? money(inst.costPerFoot) : '—'}</div>
+      </div>
+    </header>
+    ${recorded ? '' : '<div class="js-sub" style="margin-bottom:8px">Closed before per-item usage was recorded — quantities are what was reserved for the job.</div>'}
+    <div class="js-sec">Product used <span class="js-sub">${rows.length} line${rows.length === 1 ? '' : 's'}</span></div>
+    <table class="js-table ir-table">
+      <thead><tr><th>Item</th><th class="num">Used</th><th class="num">Reserved</th><th class="num">Unit cost</th><th class="num">Line</th></tr></thead>
+      <tbody>${body || '<tr><td colspan="5" class="js-sub">No product recorded.</td></tr>'}
+      <tr class="ir-tot"><td colspan="4">Material total</td><td class="num">${money(linesTotal)}</td></tr></tbody>
+    </table>
+    ${inst.notes || proj.notes ? `<div class="js-sec">Notes</div><div class="js-notes">${inst.notes ? `<p>${esc(inst.notes)}</p>` : ''}${proj.notes && proj.notes !== inst.notes ? `<p class="js-sub">${esc(proj.notes)}</p>` : ''}</div>` : ''}
+    <div class="js-foot">Material cost = quantity used × stored unit cost at close-out. Tax and shipping are not included. Printed ${new Date().toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}.</div>
+  </section>`;
+}
+function installReportsSummaryHtml(targets) {
+  let tf = 0, tc = 0;
+  const rows = targets.map(({ inst, proj }) => { tf += inst.footage || 0; tc += inst.totalCost || 0; return `<tr>
+    <td>${esc(proj.name || 'Unknown')}<div class="js-sub">${esc(proj.address || '')}</div></td>
+    <td class="js-sub">${esc(inst.date || '')}</td>
+    <td class="num">${inst.footage ? inst.footage + ' ft' : '—'}</td>
+    <td class="num">${money(inst.totalCost || 0)}</td>
+    <td class="num">${inst.costPerFoot > 0 ? money(inst.costPerFoot) : '—'}</td>
+  </tr>`; }).join('');
+  return `<section class="js-page">
+    <header class="js-head">
+      <div>
+        <div class="js-brand">Rally Exterior Solutions <span>· ${esc(divName())} · Job reports</span></div>
+        <h1 class="js-title">${targets.length} jobs</h1>
+        <div class="js-meta">Summary · exported ${new Date().toLocaleDateString([], { month: 'long', day: 'numeric', year: 'numeric' })}</div>
+      </div>
+      <div class="js-facts">
+        <div><span>Jobs</span>${targets.length}</div>
+        <div><span>Total footage</span>${tf} ft</div>
+        <div><span>Total material</span>${money(tc)}</div>
+        <div><span>Avg cost / ft</span>${tf > 0 ? money(tc / tf) : '—'}</div>
+      </div>
+    </header>
+    <table class="js-table ir-table ir-summary">
+      <thead><tr><th>Project</th><th>Installed</th><th class="num">Footage</th><th class="num">Material</th><th class="num">Cost / ft</th></tr></thead>
+      <tbody>${rows}<tr class="ir-tot"><td colspan="2">Total</td><td class="num">${tf} ft</td><td class="num">${money(tc)}</td><td class="num">${tf > 0 ? money(tc / tf) : '—'}</td></tr></tbody>
+    </table>
+  </section>`;
+}
+function openInstallReports(pids) {
+  const targets = reportTargets(pids);
+  if (!targets.length) { alert('Select at least one job first.'); return; }
+  const sheet = document.getElementById('job-sheet');
+  sheet.innerHTML = (targets.length > 1 ? installReportsSummaryHtml(targets) : '') + targets.map(installReportHtml).join('');
+  showModal(`
+    <div class="modal-title">Job report${targets.length > 1 ? 's' : ''} — ${targets.length === 1 ? esc(targets[0].proj.name || 'Unknown') : targets.length + ' jobs'}</div>
+    <div class="js-preview">${sheet.innerHTML}</div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Close</button>
+      <button class="btn btn-export" onclick="exportInstallReports(${JSON.stringify(targets.map(t => t.proj.id)).replace(/"/g, '&quot;')})">↓ CSV</button>
+      <button class="btn btn-primary" onclick="printJobSheet()">🖨 Print / save PDF</button>
+    </div>
+  `);
 }
 
 /* ── EXPORT / IMPORT ─────────────────────────────────────── */
