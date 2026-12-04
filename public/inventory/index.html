@@ -348,6 +348,13 @@ tr.drag-over-bottom td{border-bottom:2px solid #1a1a1a!important}
 .inst-link{color:#1a1a1a;text-decoration:none;border-bottom:1px dotted #888}
 .inst-link:hover{border-bottom-color:#1a1a1a;color:#1e40af}
 .ie-table td.num,.ie-table th.num{text-align:right;white-space:nowrap}
+.lg-pos{color:#166534;font-weight:600}.lg-neg{color:#991b1b;font-weight:600}
+.lg-when{white-space:nowrap;color:#888;font-size:12px}
+.lg-note{font-size:12px;color:#666;max-width:320px;white-space:normal}
+.lg-kind{font-size:11px}
+.cr-pills{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+.who-pill{font-size:11px;padding:5px 11px;border-radius:20px;background:#2a2a2a;color:#bbb;border:1px solid #444;cursor:pointer;font-family:inherit;white-space:nowrap}
+.who-pill:hover{color:#fff}
 .rep-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-6px 0 10px}
 .rep-bar .sup-sub{margin-right:auto}
 .rep-bar .btn[disabled]{opacity:.45;cursor:default}
@@ -363,6 +370,7 @@ tr.drag-over-bottom td{border-bottom:2px solid #1a1a1a!important}
 <div class="topbar">
   <div class="brand">Rally Exterior Solutions <span id="brand-sub">Lighting Inventory</span></div>
   <div class="topbar-actions">
+    <button class="who-pill" id="who-pill" onclick="setWho()" title="Your name goes next to every stock change you make">👤 …</button>
     <button class="sync-pill" id="sync-pill" onclick="pullFromCloud('manual')" title="Cloud sync status — click to sync now">☁ Connecting…</button>
     <button class="btn btn-sm btn-ghost" onclick="openSettings()" style="color:#aaa;border-color:#444">⚙ Settings</button>
     <button class="btn btn-sm btn-export" onclick="exportCSV()" style="background:transparent">↓ CSV</button>
@@ -380,6 +388,7 @@ tr.drag-over-bottom td{border-bottom:2px solid #1a1a1a!important}
   <button onclick="showSection('reserve',this)">🔒 Reserve</button>
   <button onclick="showSection('confirm',this)">✅ Confirm install</button>
   <button onclick="showSection('reports',this)">📊 Reports</button>
+  <button id="nav-ledger" onclick="showSection('ledger',this)">📜 Stock log</button>
   <button id="nav-supplier" onclick="showSection('supplier',this)">🏷 Supplier prices</button>
 </nav>
 
@@ -480,6 +489,29 @@ tr.drag-over-bottom td{border-bottom:2px solid #1a1a1a!important}
       <tbody id="cat-report-tbody"></tbody>
     </table>
   </div>
+</div>
+
+<!-- STOCK LOG -->
+<div id="ledger" class="section">
+  <div class="toolbar">
+    <h2>Stock log</h2>
+    <button class="btn btn-sm btn-export" onclick="exportLedger()">↓ CSV (what's shown)</button>
+  </div>
+  <p class="sup-sub" style="margin:-8px 0 12px">Every change to an on-hand count, newest first: orders received, product used on jobs, count corrections, item edits, job edits, reopened jobs and backup restores — with who made it and why. Reservations don't change stock, so they aren't listed.</p>
+  <div id="ledger-cards" class="cards"></div>
+  <div class="form-row" style="margin-bottom:12px">
+    <div class="fg" style="grid-column:span 2"><label>Item</label><input type="text" id="lg-q" placeholder="Search by item or job…" oninput="ledgerShow=200;renderLedger()"></div>
+    <div class="fg"><label>Reason</label><select id="lg-kind" onchange="ledgerShow=200;renderLedger()"><option value="">All reasons</option></select></div>
+    <div class="fg"><label>From</label><input type="date" id="lg-from" onchange="ledgerShow=200;renderLedger()"></div>
+    <div class="fg"><label>To</label><input type="date" id="lg-to" onchange="ledgerShow=200;renderLedger()"></div>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>When</th><th>Item</th><th class="num">Change</th><th class="num">Before → after</th><th>Reason</th><th>Job / note</th><th>By</th></tr></thead>
+      <tbody id="ledger-tbody"></tbody>
+    </table>
+  </div>
+  <div id="ledger-more" style="text-align:center;margin-top:10px"></div>
 </div>
 
 <!-- MINLEON PRICES -->
@@ -751,7 +783,7 @@ function defaultDivision(id) {
   const div = {
     settings: { taxPct: 6, shippingEst: 0 },
     inventory: id === 'christmas' ? seedChristmas() : seedPermanent(),
-    projects: [], installs: [], wasteLog: [],
+    projects: [], installs: [], wasteLog: [], ledger: [],
     supplier: { stores: (DEFAULT_STORES[id] || []).slice(), map: {}, dealers: {} },
   };
   if (id === 'permanent') seedKits(div);
@@ -787,12 +819,13 @@ function normalizeDivision(id, d) {
     projects: Array.isArray(d.projects) ? d.projects : [],
     installs: Array.isArray(d.installs) ? d.installs : [],
     wasteLog: Array.isArray(d.wasteLog) ? d.wasteLog : [],
+    ledger: Array.isArray(d.ledger) ? d.ledger : [],
     supplier: normalizeSupplier(id, d.supplier),
   };
   if (id === 'permanent') seedKits(out);
   return out;
 }
-const DIV_FIELDS = ['settings', 'inventory', 'projects', 'installs', 'wasteLog', 'supplier'];
+const DIV_FIELDS = ['settings', 'inventory', 'projects', 'installs', 'wasteLog', 'ledger', 'supplier'];
 /* Builds a state object from anything: null (fresh), the new
    { divisions, nextId } shape, or the pre-2026-09-28 flat shape (which IS the
    permanent lighting division). Installs the per-division accessors. */
@@ -825,6 +858,111 @@ let lastConfirmPid = null;
 
 /* ── HELPERS ────────────────────────────────────────────── */
 function uid() { return 'x' + (state.nextId++); }
+
+/* ── STOCK LEDGER ─ every change to an on-hand count, with the reason ──
+   Entries: { id, at, g (group id), v (variant id), n (name snapshot), u (unit),
+   b (before), a (after), d (delta), k (kind), ref? (project id), refName?,
+   note?, who }. Written by logStockDiff(): snapshot the counts with
+   stockSnap() BEFORE a change, mutate, then diff. Capped per division so the
+   cloud document stays under the API limit; export the CSV to keep history. */
+const LEDGER_MAX = 1200;
+const LEDGER_KINDS = { receive: 'Order received', install: 'Used on job', count: 'Count corrected', item: 'Item edited', new: 'Item added', delete: 'Item deleted', jobedit: 'Job record edited', reopen: 'Job reopened', restore: 'Backup restored' };
+const COUNT_REASONS = ['Physical recount', 'Found more', 'Damaged / scrapped', 'Lost / missing', 'Returned from a job', 'Data-entry fix', 'Other'];
+const WHO_KEY = 'rally_who';
+function whoAmI(ask) {
+  let w = ''; try { w = localStorage.getItem(WHO_KEY) || ''; } catch (e) {}
+  if (!w && ask) { w = (prompt('Your name — it goes next to every stock change you make on this device:') || '').trim(); if (w) { try { localStorage.setItem(WHO_KEY, w); } catch (e) {} renderWho(); } }
+  return w;
+}
+function setWho() {
+  const w = (prompt('Your name — it goes next to every stock change you make on this device:', whoAmI()) || '').trim();
+  if (w) { try { localStorage.setItem(WHO_KEY, w); } catch (e) {} renderWho(); }
+}
+function renderWho() { const el = document.getElementById('who-pill'); if (el) el.textContent = '👤 ' + (whoAmI() || 'Who are you?'); }
+function stockSnap(div) {
+  const m = {};
+  (div || state).inventory.forEach(g => g.variants.forEach(v => { m[v.id] = { q: v.qty || 0, g: g.id, n: isSingle(g) ? g.name : g.name + ' — ' + (v.label || ''), u: g.unit }; }));
+  return m;
+}
+function logStockDiff(before, kind, meta, div) {
+  div = div || state; meta = meta || {};
+  const after = stockSnap(div);
+  const at = new Date().toISOString();
+  let who = null, n = 0;
+  if (!div.ledger) div.ledger = [];
+  new Set([...Object.keys(before), ...Object.keys(after)]).forEach(id => {
+    const b = before[id], a = after[id];
+    const bq = b ? b.q : 0, aq = a ? a.q : 0;
+    if (bq === aq) return;
+    if (who == null) who = meta.who != null ? meta.who : whoAmI(true);
+    const ref = a || b;
+    const e = { id: uid(), at, g: ref.g, v: id, n: ref.n, u: ref.u, b: bq, a: aq, d: aq - bq, k: kind, who };
+    if (meta.ref) e.ref = meta.ref;
+    if (meta.refName) e.refName = meta.refName;
+    if (meta.note) e.note = meta.note;
+    div.ledger.push(e); n++;
+  });
+  if (div.ledger.length > LEDGER_MAX) div.ledger.splice(0, div.ledger.length - LEDGER_MAX);
+  return n;
+}
+let ledgerShow = 200;
+function ledgerFiltered() {
+  const q = (document.getElementById('lg-q')?.value || '').trim().toLowerCase();
+  const kind = document.getElementById('lg-kind')?.value || '';
+  const from = document.getElementById('lg-from')?.value || '';
+  const to = document.getElementById('lg-to')?.value || '';
+  return (state.ledger || []).filter(e => {
+    if (kind && e.k !== kind) return false;
+    const day = String(e.at).slice(0, 10);
+    if (from && day < from) return false;
+    if (to && day > to) return false;
+    if (q && !(String(e.n).toLowerCase().includes(q) || String(e.refName || '').toLowerCase().includes(q) || String(e.note || '').toLowerCase().includes(q) || String(e.who || '').toLowerCase().includes(q))) return false;
+    return true;
+  }).slice().reverse();
+}
+function renderLedger() {
+  const sel = document.getElementById('lg-kind');
+  if (sel && sel.options.length <= 1) Object.entries(LEDGER_KINDS).forEach(([k, l]) => { const o = document.createElement('option'); o.value = k; o.textContent = l; sel.appendChild(o); });
+  const rows = ledgerFiltered();
+  const inU = rows.filter(e => e.d > 0).reduce((s, e) => s + e.d, 0), outU = rows.filter(e => e.d < 0).reduce((s, e) => s - e.d, 0);
+  const cards = document.getElementById('ledger-cards');
+  if (cards) cards.innerHTML = `
+    <div class="card"><div class="label">Entries</div><div class="value">${rows.length}</div><div class="sub">${rows.length === (state.ledger || []).length ? 'all' : 'of ' + (state.ledger || []).length + ' — filtered'}</div></div>
+    <div class="card"><div class="label">Units in</div><div class="value" style="color:#166534">+${inU.toLocaleString()}</div></div>
+    <div class="card"><div class="label">Units out</div><div class="value" style="color:#991b1b">−${outU.toLocaleString()}</div></div>`;
+  const tbody = document.getElementById('ledger-tbody'); if (!tbody) return;
+  if (!rows.length) { tbody.innerHTML = `<tr><td colspan="7" style="color:#aaa;text-align:center;padding:20px">${(state.ledger || []).length ? 'Nothing matches these filters.' : 'No stock changes recorded yet. From now on every change to a count shows up here.'}</td></tr>`; }
+  else tbody.innerHTML = rows.slice(0, ledgerShow).map(e => {
+    const d = new Date(e.at);
+    const when = isNaN(d) ? esc(e.at) : d.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) + ' <span style="color:#bbb">' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '</span>';
+    const hasInst = e.ref && state.installs.some(i => i.projectId === e.ref);
+    const job = e.refName ? (hasInst ? `<a href="#" class="inst-link" onclick="event.preventDefault();openInstallDetail('${e.ref}')">${esc(e.refName)}</a>` : esc(e.refName)) : '';
+    return `<tr>
+      <td class="lg-when">${when}</td>
+      <td style="font-weight:500">${esc(e.n)}<div class="sup-sub">${esc(e.u)}</div></td>
+      <td class="num ${e.d > 0 ? 'lg-pos' : 'lg-neg'}">${e.d > 0 ? '+' : '−'}${Math.abs(e.d).toLocaleString()}</td>
+      <td class="num" style="color:#666">${e.b.toLocaleString()} → <strong style="color:#1a1a1a">${e.a.toLocaleString()}</strong></td>
+      <td><span class="badge neutral lg-kind">${esc(LEDGER_KINDS[e.k] || e.k)}</span></td>
+      <td class="lg-note">${job}${job && e.note ? ' · ' : ''}${esc(e.note || '')}</td>
+      <td style="color:#666;font-size:12px">${esc(e.who || '—')}</td>
+    </tr>`;
+  }).join('');
+  const more = document.getElementById('ledger-more');
+  if (more) more.innerHTML = rows.length > ledgerShow ? `<button class="btn btn-sm" onclick="ledgerShow+=500;renderLedger()">Show more (${rows.length - ledgerShow} older)</button>` : '';
+}
+function showLedgerFor(name) {
+  const q = document.getElementById('lg-q'); if (q) q.value = name;
+  ['lg-kind', 'lg-from', 'lg-to'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  ledgerShow = 200;
+  showSection('ledger', document.getElementById('nav-ledger'));
+}
+function exportLedger() {
+  const rows = [['When', 'Item', 'Unit', 'Change', 'Before', 'After', 'Reason', 'Job', 'Note', 'By']];
+  ledgerFiltered().forEach(e => rows.push([e.at, e.n, e.u, e.d, e.b, e.a, LEDGER_KINDS[e.k] || e.k, e.refName || '', e.note || '', e.who || '']));
+  if (rows.length === 1) { alert('Nothing to export.'); return; }
+  const csv = rows.map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\n');
+  dl('rally_stock_log_' + activeDiv + '_' + today() + '.csv', 'text/csv', csv);
+}
 
 function tax(g)  { return (g.taxPct  != null ? g.taxPct  : state.settings.taxPct)  / 100; }
 function ship(g) { return g.shippingEst != null ? g.shippingEst : state.settings.shippingEst; }
@@ -951,7 +1089,9 @@ function render() {
   renderReserveSelects();
   renderConfirmSelects();
   renderReports();
+  renderLedger();
   renderSupplier();
+  renderWho();
 }
 
 /* ── INVENTORY ──────────────────────────────────────────── */
@@ -1086,7 +1226,7 @@ function renderVariantRows(g) {
       <td><span class="badge ${v.bundleCost ? 'purple' : 'neutral'}" style="${!v.bundleCost ? 'background:transparent;color:#aaa;padding:0' : ''}">${bundleLabel(v)}</span></td>
       <td><span class="badge green-soft">$${est.toFixed(2)}</span></td>
       <td><span class="badge ${statusClass(s)}">${statusLabel(s)}</span></td>
-      <td></td>
+      <td style="white-space:nowrap"><button class="btn btn-xs btn-ghost" onclick="event.stopPropagation();showLedgerFor(${JSON.stringify(g.name + ' — ' + (v.label || '')).replace(/"/g, '&quot;')})" title="Stock history">📜</button></td>
     </tr>`;
   }).join('');
 }
@@ -1109,6 +1249,7 @@ function renderItemRow(g, v) {
     <td><span class="badge ${statusClass(s)}">${statusLabel(s)}</span></td>
     <td style="white-space:nowrap">
       <button class="btn btn-xs" onclick="openEditGroup('${g.id}')">Edit</button>
+      <button class="btn btn-xs btn-ghost" onclick="showLedgerFor(${JSON.stringify(g.name).replace(/"/g, '&quot;')})" title="Stock history">📜</button>
       <button class="btn btn-xs btn-danger" onclick="deleteGroup('${g.id}')">✕</button>
     </td>
   </tr>`;
@@ -1122,8 +1263,39 @@ function toggleGroup(id) {
 function setQty(gid, vid, val) {
   const g = state.inventory.find(g => g.id === gid);
   const v = g && g.variants.find(v => v.id === vid);
-  if (v) v.qty = Math.max(0, parseInt(val) || 0);
-  save(); renderInventory();
+  if (!v) return;
+  const nq = Math.max(0, parseInt(val) || 0);
+  if (nq === v.qty) { renderInventory(); return; }
+  openCountReason(g, v, nq);
+}
+let countEdit = null;
+function openCountReason(g, v, nq) {
+  const label = isSingle(g) ? g.name : g.name + ' — ' + (v.label || '');
+  const delta = nq - v.qty;
+  countEdit = { gid: g.id, vid: v.id, nq, reason: COUNT_REASONS[0] };
+  showModal(`
+    <div class="modal-title">${esc(label)}: ${v.qty.toLocaleString()} → ${nq.toLocaleString()} <span class="sup-sub" style="font-weight:400">(${delta > 0 ? '+' : '−'}${Math.abs(delta).toLocaleString()} ${esc(unitWord(g.unit, Math.abs(delta)))})</span></div>
+    <p class="sup-sub" style="margin:-8px 0 0">Why is the count changing? This goes in the stock log with your name.</p>
+    <div class="cr-pills" id="cr-pills">${COUNT_REASONS.map((r, i) => `<button class="pill ${i === 0 ? 'active' : ''}" onclick="countEdit.reason=${JSON.stringify(r).replace(/"/g, '&quot;')};[...this.parentNode.children].forEach(p=>p.classList.toggle('active',p===this))">${esc(r)}</button>`).join('')}</div>
+    <div class="fg"><label>Note (optional)</label><input type="text" id="cr-note" placeholder="e.g. 2 boxes found behind the shelving" onkeydown="if(event.key==='Enter')saveCountReason()"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="countEdit=null;closeModal();renderInventory()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCountReason()">Save count</button>
+    </div>
+  `);
+  setTimeout(() => document.getElementById('cr-note')?.focus(), 50);
+}
+function saveCountReason() {
+  if (!countEdit) return;
+  const g = state.inventory.find(g => g.id === countEdit.gid);
+  const v = g && g.variants.find(v => v.id === countEdit.vid);
+  if (!v) { countEdit = null; closeModal(); return; }
+  const note = (document.getElementById('cr-note')?.value || '').trim();
+  const before = stockSnap();
+  v.qty = countEdit.nq;
+  logStockDiff(before, 'count', { note: countEdit.reason + (note ? ' — ' + note : '') });
+  countEdit = null;
+  save(); closeModal(); render();
 }
 
 function setReorder(gid, vid, val) {
@@ -1135,7 +1307,9 @@ function setReorder(gid, vid, val) {
 
 function deleteGroup(id) {
   if (!confirm('Delete this item/group?')) return;
+  const before = stockSnap();
   state.inventory = state.inventory.filter(g => g.id !== id);
+  logStockDiff(before, 'delete', { note: 'Item deleted with stock on hand' });
   save(); render();
 }
 
@@ -1465,6 +1639,7 @@ function saveGroup() {
     bundleCost: mv.bundleCost !== '' ? parseFloat(mv.bundleCost) : null,
   }));
 
+  const before = stockSnap();
   if (editingGroupId) {
     const g = state.inventory.find(g => g.id === editingGroupId);
     if (g) {
@@ -1478,6 +1653,7 @@ function saveGroup() {
   } else {
     state.inventory.push({ id: uid(), name, cat, unit, taxPct, shippingEst, variants });
   }
+  logStockDiff(before, editingGroupId ? 'item' : 'new', { note: editingGroupId ? 'Count changed in the item form' : 'Opening stock' });
 
   save(); closeModal(); render();
 }
@@ -1518,6 +1694,7 @@ function openReceiveOrder() {
   showModal(`
     <div class="modal-title">Receive an order — ${esc(divName())}</div>
     <p style="font-size:12px;color:#888;margin:-8px 0 12px">Enter what arrived, in each item's own unit (bulbs, strands, feet, sections…). Quantities are added to stock. Prices don't change here — use Edit on an item or the ${esc(supplierTabLabel())} tab for that.</p>
+    <div class="fg" style="margin-bottom:12px"><label>Supplier / order # / note (optional)</label><input type="text" id="rcv-note" placeholder="e.g. Minleon order #4821"></div>
     <div id="pn-items"></div>
     <div class="modal-footer">
       <button class="btn" onclick="closeModal()">Cancel</button>
@@ -1528,6 +1705,8 @@ function openReceiveOrder() {
 }
 function saveReceiveOrder() {
   let n = 0;
+  const before = stockSnap();
+  const note = (document.getElementById('rcv-note')?.value || '').trim();
   Object.entries(modalNeededItems).forEach(([key, qty]) => {
     if (!(qty > 0)) return;
     const sep = key.indexOf('|');
@@ -1536,6 +1715,7 @@ function saveReceiveOrder() {
     if (v) { v.qty += qty; n++; }
   });
   if (!n) { alert('Enter at least one quantity.'); return; }
+  logStockDiff(before, 'receive', { note: note || 'Order received' });
   modalNeededItems = {};
   save(); closeModal(); render();
 }
@@ -2449,6 +2629,7 @@ function saveInstall(pid) {
 
   let totalCost = 0, returnedUnits = 0;
   const lines = []; // what was actually used, with the unit cost at the time
+  const before = stockSnap();
 
   proj.items.forEach(pi => {
     const g = state.inventory.find(g => g.id === pi.groupId);
@@ -2474,6 +2655,7 @@ function saveInstall(pid) {
     if (same) same.qty += ex.qty; else lines.push({ groupId: g.id, variantId: v.id, qty: ex.qty, cost: effectiveCost(v), extra: true });
   });
 
+  logStockDiff(before, 'install', { ref: pid, refName: proj.name, note: returnedUnits ? returnedUnits + ' reserved but unused ' + (returnedUnits === 1 ? 'unit' : 'units') + ' stayed in stock' : '' });
   state.installs.push({
     projectId: pid,
     date: actualDate, notes,
@@ -2606,6 +2788,7 @@ function saveInstallDetail() {
   if (!instEdit) return;
   const inst = state.installs.find(i => i.projectId === instEdit.pid); if (!inst) return;
   const lines = instEdit.lines.filter(l => l.qty > 0).map(l => ({ groupId: l.groupId, variantId: l.variantId, qty: l.qty, cost: +(+l.cost).toFixed(4), ...(l.reserved != null ? { reserved: l.reserved } : {}), ...(l.extra ? { extra: true } : {}) }));
+  const snap = stockSnap();
   if (instEdit.adjustStock) {
     // Stock moves by the difference between what the record said before and what it says now.
     const before = {}; (instEdit.recorded ? inst.lines : []).forEach(l => { before[l.variantId] = (before[l.variantId] || 0) + l.qty; });
@@ -2619,6 +2802,8 @@ function saveInstallDetail() {
     });
   }
   const t = installTotals(lines, instEdit.footage);
+  const pj = state.projects.find(p => p.id === instEdit.pid) || {};
+  logStockDiff(snap, 'jobedit', { ref: instEdit.pid, refName: pj.name, note: 'Usage corrected in the job record' });
   Object.assign(inst, { lines, date: instEdit.date || inst.date, footage: instEdit.footage, notes: instEdit.notes, totalCost: t.total, costPerFoot: t.cpf });
   instEdit = null;
   save(); closeModal(); render();
@@ -2629,6 +2814,7 @@ function reopenInstall(pid) {
   if (!proj || !inst) return;
   const { lines, recorded } = installLines(inst, proj);
   if (!confirm(`Reopen ${proj.name}? The job goes back to Projects as reserved${recorded ? ', the used quantities return to stock and are reserved again' : ' with its original reservations'}. Its cost record is removed.`)) return;
+  const before = stockSnap();
   if (recorded) {
     lines.forEach(l => {
       const g = state.inventory.find(g => g.id === l.groupId);
@@ -2636,6 +2822,7 @@ function reopenInstall(pid) {
       if (v) v.qty += l.qty;
     });
   }
+  logStockDiff(before, 'reopen', { ref: pid, refName: proj.name, note: 'Used quantities returned to stock' });
   // Re-reserve what the project had reserved at close-out
   proj.items.forEach(pi => {
     const g = state.inventory.find(g => g.id === pi.groupId);
@@ -2936,7 +3123,10 @@ function importJSON(input) {
     try {
       const d = JSON.parse(e.target.result);
       if (!confirm('Replace all current data with backup?')) return;
-      state = normalizeState(d); save(); render(); alert('Restored.');
+      const snaps = {}; DIVISIONS.forEach(x => { snaps[x.id] = stockSnap(state.divisions[x.id]); });
+      state = normalizeState(d);
+      DIVISIONS.forEach(x => logStockDiff(snaps[x.id], 'restore', { note: 'Backup restored: ' + (file.name || 'file') }, state.divisions[x.id]));
+      save(); render(); alert('Restored.');
     } catch { alert('Invalid file.'); }
   };
   reader.readAsText(file);
