@@ -348,6 +348,13 @@ tr.drag-over-bottom td{border-bottom:2px solid #1a1a1a!important}
 .inst-link{color:#1a1a1a;text-decoration:none;border-bottom:1px dotted #888}
 .inst-link:hover{border-bottom-color:#1a1a1a;color:#1e40af}
 .ie-table td.num,.ie-table th.num{text-align:right;white-space:nowrap}
+.qp{background:#f5f5f3;border:1px solid #e5e5e3;border-radius:10px;padding:12px 14px;margin:14px 0 4px}
+.qp-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#555;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.qp-title span{font-weight:400;text-transform:none;letter-spacing:0;color:#888}
+.qp .form-row{margin-bottom:8px}
+.qp-sum{font-size:12px;color:#444;line-height:1.5}
+.qp-sum b{color:#1a1a1a}
+.qp-sum .miss{color:#991b1b}
 .lg-pos{color:#166534;font-weight:600}.lg-neg{color:#991b1b;font-weight:600}
 .lg-when{white-space:nowrap;color:#888;font-size:12px}
 .lg-note{font-size:12px;color:#666;max-width:320px;white-space:normal}
@@ -1981,11 +1988,12 @@ function openAddProject() {
     <div class="form-row"><div class="fg full"><label>Address</label><input type="text" id="pn-addr" placeholder="123 Main St, Wheeling WV"></div></div>
     <div class="form-row">
       <div class="fg"><label>Install date</label><input type="date" id="pn-date"></div>
-      <div class="fg"><label>Estimated footage (ft)</label><input type="number" id="pn-footage" min="0" placeholder="150"></div>
+      <div class="fg"><label>Estimated footage (ft)</label><input type="number" id="pn-footage" min="0" placeholder="150" oninput="applyQuickPlan()"></div>
     </div>
     <div class="form-row"><div class="fg full"><label>Notes</label><input type="text" id="pn-notes" placeholder="Corner house, 2-story…"></div></div>
+    ${quickPlanHtml()}
     <div class="sec-label" style="margin-top:16px">Planned items
-      <span style="font-size:11px;color:#aaa;font-weight:400;text-transform:none;margin-left:6px">— optional; reserve when stock is available</span>
+      <span style="font-size:11px;color:#aaa;font-weight:400;text-transform:none;margin-left:6px">— ${activeDiv === 'permanent' ? 'filled in from the quick plan above; adjust anything before saving' : 'optional; reserve when stock is available'}</span>
     </div>
     <div id="pn-items"></div>
     <div class="modal-footer">
@@ -1994,6 +2002,108 @@ function openAddProject() {
     </div>
   `);
   renderModalItemPicker();
+  quickPlanColors();
+}
+
+/* ── QUICK PLAN (permanent lighting) ─────────────────────────
+   Jason's rule (2026-12-10): given footage, track colour, power-supply and
+   controller counts, fill the plan: footage + 5 % overage → covers = that
+   many, track = ceil(÷ 3 ft); pebbles mostly 25 ft strands but at least one
+   of every length, summing exactly to the overage footage; plus the usual
+   wire / tees / booster / waterproof box. Everything stays editable below. */
+const QP_LIGHT_LENGTHS = [25, 10, 5, 2, 1];
+function splitStrands(total, lengths) {
+  lengths = (lengths || QP_LIGHT_LENGTHS).slice().sort((a, b) => b - a);
+  const out = {}; lengths.forEach(l => { out[l] = 0; });
+  let rem = Math.max(0, Math.round(total));
+  const primary = lengths[0], others = lengths.slice(1);
+  const minOthers = others.reduce((a, b) => a + b, 0);
+  if (rem >= minOthers + primary) { others.forEach(l => { out[l] = 1; }); rem -= minOthers; }
+  out[primary] += Math.floor(rem / primary); rem -= primary * out[primary];
+  others.forEach(l => { const n = Math.floor(rem / l); out[l] += n; rem -= n * l; });
+  if (rem > 0) out[lengths[lengths.length - 1]] += rem; // only if 1 ft isn't a length
+  return out;
+}
+function qpFind(name) { const n = name.toLowerCase(); return state.inventory.find(g => g.name.toLowerCase().includes(n)); }
+function qpVariant(g, test) { return g ? g.variants.find(v => test(String(v.label || ''))) : null; }
+function qpTrackGroups() { return state.inventory.filter(g => g.cat === 'track' && g.variants.some(v => v.label) && /track/i.test(g.name) && !/^track covers?$/i.test(g.name.trim())); }
+function quickPlanHtml() {
+  if (activeDiv !== 'permanent') return '';
+  const tracks = qpTrackGroups();
+  if (!tracks.length) return '';
+  const pref = tracks.find(g => /pebble track/i.test(g.name)) || tracks[0];
+  return `<div class="qp" id="qp">
+    <div class="qp-title">Quick plan <span>enter footage, track and counts — the materials below fill in automatically</span></div>
+    <div class="form-row">
+      <div class="fg"><label>Track</label><select id="qp-track" onchange="quickPlanColors();applyQuickPlan()">${tracks.map(g => `<option value="${g.id}" ${g.id === pref.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select></div>
+      <div class="fg"><label>Track colour</label><select id="qp-color" onchange="applyQuickPlan()"></select></div>
+      <div class="fg"><label>Overage %</label><input type="number" id="qp-over" min="0" max="50" step="1" value="5" oninput="applyQuickPlan()"></div>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label>Power supplies</label><input type="number" id="qp-ps" min="0" value="1" oninput="applyQuickPlan()"></div>
+      <div class="fg"><label>Controllers</label><input type="number" id="qp-ctrl" min="0" value="1" oninput="applyQuickPlan()"></div>
+      <div class="fg"><label>Lights</label><select id="qp-lights" onchange="applyQuickPlan()">${state.inventory.filter(g => g.cat === 'lights' && g.variants.some(v => parseFloat(v.label) > 0)).map(g => `<option value="${g.id}" ${/pebble/i.test(g.name) ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select></div>
+    </div>
+    <div class="qp-sum" id="qp-sum">Enter the estimated footage above to build the plan.</div>
+  </div>`;
+}
+function quickPlanColors() {
+  const sel = document.getElementById('qp-color'); if (!sel) return;
+  const g = state.inventory.find(g => g.id === document.getElementById('qp-track').value);
+  const keep = sel.value;
+  sel.innerHTML = (g ? g.variants : []).map(v => `<option value="${esc(v.label)}" ${v.label === keep ? 'selected' : ''}>${esc(v.label)}</option>`).join('');
+}
+function quickPlan() {
+  const ft = parseInt(document.getElementById('pn-footage')?.value) || 0;
+  if (!ft) return null;
+  const over = Math.max(0, parseFloat(document.getElementById('qp-over')?.value) || 0);
+  const total = Math.round(ft * (1 + over / 100));
+  const trackG = state.inventory.find(g => g.id === document.getElementById('qp-track')?.value);
+  const color = document.getElementById('qp-color')?.value || '';
+  const nPs = Math.max(0, parseInt(document.getElementById('qp-ps')?.value) || 0);
+  const nCtrl = Math.max(0, parseInt(document.getElementById('qp-ctrl')?.value) || 0);
+  const lightsG = state.inventory.find(g => g.id === document.getElementById('qp-lights')?.value);
+  const plan = {}, lines = [], missing = [];
+  const add = (g, v, qty, label) => { if (!(qty > 0)) return; if (!g || !v) { missing.push(label); return; } plan[g.id + '|' + v.id] = (plan[g.id + '|' + v.id] || 0) + qty; lines.push(`${qty} × ${esc(isSingle(g) ? g.name : g.name + ' ' + v.label)}`); };
+  const sameColor = v => v.toLowerCase() === color.toLowerCase();
+  // Track + covers
+  const secFt = parseFloat(trackG && trackG.unit) || 3;              // "3ft section" / "4ft Track"
+  const nTrack = Math.ceil(total / secFt);
+  add(trackG, qpVariant(trackG, sameColor), nTrack, 'track in ' + color);
+  const coversG = qpFind('track cover');
+  const trackHasCovers = trackG && /cover/i.test(trackG.name);
+  if (!trackHasCovers) add(coversG, qpVariant(coversG, sameColor), total, 'covers in ' + color);
+  // Lights: mostly 25 ft, at least one of each length, exact total
+  if (lightsG) {
+    const lens = lightsG.variants.map(v => parseFloat(v.label)).filter(n => n > 0);
+    const split = splitStrands(total, lens);
+    Object.entries(split).forEach(([len, n]) => add(lightsG, qpVariant(lightsG, l => parseFloat(l) === +len), n, len + ' ft strands'));
+  } else missing.push('lights');
+  // Wire + tees in a matching colour (dark track → black)
+  const dark = /^(dark\s+)?(black|brown|gray|grey)$/i.test(color.trim()); // Grey Beige / Light Brown / Sand → white wire, as on past jobs
+  const wc = dark ? 'Black' : 'White';
+  const wireG = qpFind('extension wire');
+  [10, 5, 2, 1].forEach(len => add(wireG, qpVariant(wireG, l => new RegExp('^' + len + 'ft\\s+' + wc + '$', 'i').test(l)) || qpVariant(wireG, l => new RegExp('^' + len + 'ft$', 'i').test(l)), 1, len + ' ft wire'));
+  const teeG = qpFind('t connector');
+  add(teeG, qpVariant(teeG, l => /power tee/i.test(l) && l.toLowerCase().includes(wc.toLowerCase())) || qpVariant(teeG, l => /power tee/i.test(l)), 1, 'power tee');
+  add(teeG, qpVariant(teeG, l => /mini tee/i.test(l) && l.toLowerCase().includes(wc.toLowerCase())) || qpVariant(teeG, l => /mini tee/i.test(l)), 1, 'mini tee');
+  const boostG = qpFind('signal booster'); if (boostG) add(boostG, boostG.variants[0], 1, 'signal booster');
+  // Power + control
+  const psG = qpFind('power supply');
+  add(psG, qpVariant(psG, l => /4\.17|100w/i.test(l)) || (psG && psG.variants[0]), nPs, 'power supply');
+  const ctrlG = qpFind('wec');
+  add(ctrlG, qpVariant(ctrlG, l => /mini/i.test(l)) || (ctrlG && ctrlG.variants[0]), nCtrl, 'controller');
+  const boxG = qpFind('waterproof box'); if (boxG) add(boxG, boxG.variants[0], nCtrl, 'waterproof box');
+  return { ft, over, total, nTrack, secFt, plan, lines, missing, color };
+}
+function applyQuickPlan() {
+  const sum = document.getElementById('qp-sum'); if (!sum) return;
+  const qp = quickPlan();
+  if (!qp) { sum.innerHTML = 'Enter the estimated footage above to build the plan.'; return; }
+  modalNeededItems = qp.plan;
+  renderModalItemPicker();
+  const lightFt = Object.entries(qp.plan).reduce((s, [k, n]) => { const g = state.inventory.find(g => g.id === k.split('|')[0]); return g && g.cat === 'lights' ? s + n * parseFloat(g.variants.find(v => v.id === k.split('|')[1]).label) : s; }, 0);
+  sum.innerHTML = `<b>${qp.ft} ft + ${qp.over}% = ${qp.total} ft</b> of material → <b>${qp.nTrack}</b> track (${qp.secFt} ft each), <b>${qp.total}</b> covers, lights totalling <b>${lightFt} ft</b>.<br>${qp.lines.join(' · ')}${qp.missing.length ? `<br><span class="miss">Not in inventory, add by hand: ${qp.missing.map(esc).join(', ')}</span>` : ''}`;
 }
 
 function saveNewProject() {

@@ -1,0 +1,1035 @@
+[
+ {
+  "id": "k1",
+  "name": "Aluminum Track Pebble Kit",
+  "cat": "kits",
+  "unit": "kit",
+  "taxPct": null,
+  "shippingEst": null,
+  "variants": [
+   {
+    "id": "k1v1",
+    "label": "100 ft \u00b7 WEC Mini",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 1072.72,
+    "bundleQty": null,
+    "bundleCost": null,
+    "muteReorder": true
+   },
+   {
+    "id": "k1v4",
+    "label": "150 ft \u00b7 WEC Mini",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 1310.32,
+    "bundleQty": null,
+    "bundleCost": null,
+    "muteReorder": true
+   },
+   {
+    "id": "k1v7",
+    "label": "200 ft \u00b7 WEC Mini",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 1829.52,
+    "bundleQty": null,
+    "bundleCost": null,
+    "muteReorder": true
+   },
+   {
+    "id": "k1v10",
+    "label": "400 ft \u00b7 WEC Mini",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 3255.12,
+    "bundleQty": null,
+    "bundleCost": null,
+    "muteReorder": true
+   }
+  ]
+ },
+ {
+  "id": "k2",
+  "name": "Pebble Channel Track-Only Kit",
+  "cat": "kits",
+  "unit": "kit",
+  "taxPct": null,
+  "shippingEst": null,
+  "variants": [
+   {
+    "id": "k2v1",
+    "label": "100 ft \u00b7 WEC Mini",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 1055.12,
+    "bundleQty": null,
+    "bundleCost": null,
+    "muteReorder": true
+   },
+   {
+    "id": "k2v4",
+    "label": "150 ft \u00b7 WEC Mini",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 1363.12,
+    "bundleQty": null,
+    "bundleCost": null,
+    "muteReorder": true
+   },
+   {
+    "id": "k2v7",
+    "label": "200 ft \u00b7 WEC Mini",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 1741.52,
+    "bundleQty": null,
+    "bundleCost": null,
+    "muteReorder": true
+   },
+   {
+    "id": "k2v10",
+    "label": "400 ft \u00b7 WEC Mini",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 3431.12,
+    "bundleQty": null,
+    "bundleCost": null,
+    "muteReorder": true
+   }
+  ]
+ },
+ {
+  "id": "g2",
+  "name": "Pebble Track Channel",
+  "cat": "track",
+  "unit": "3ft section",
+  "taxPct": null,
+  "shippingEst": null,
+  "variants": [
+   {
+    "id": "g2v1",
+    "label": "White",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 10,
+    "unitCost": 4.2152,
+    "bundleQty": 100,
+    "bundleCost": 421.52
+   },
+   {
+    "id": "x301",
+    "label": "Black",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 3.08,
+    "bundleQty": 100,
+    "bundleCost": 308
+   },
+   {
+    "id": "x302",
+    "label": "Sand",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 3.08,
+    "bundleQty": 100,
+    "bundleCost": 308,
+    "muteReorder": true
+   },
+   {
+    "id": "x303",
+    "label": "Brown",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 3.08,
+    "bundleQty": 100,
+    "bundleCost": 308
+   },
+   {
+    "id": "x304",
+    "label": "Light Brown",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 3.08,
+    "bundleQty": 100,
+    "bundleCost": 308
+   },
+   {
+    "id": "x305",
+    "label": "Gray",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 3.08,
+    "bundleQty": 100,
+    "bundleCost": 308
+   }
+  ]
+ },
+ {
+  "id": "g3",
+  "name": "Track Covers",
+  "cat": "track",
+  "unit": "9.75in section",
+  "taxPct": null,
+  "shippingEst": null,
+  "variants": [
+   {
+    "id": "g3v1",
+    "label": "White",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 100,
+    "unitCost": 0.4391,
+    "bundleQty": 1000,
+    "bundleCost": 439.1
+   },
+   {
+    "id": "x306",
+    "label": "Black",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 1,
+    "unitCost": 0.4391,
+    "bundleQty": 1000,
+    "bundleCost": 439.1
+   },
+   {
+    "id": "x307",
+    "label": "Sand",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 1,
+    "unitCost": 0.4391,
+    "bundleQty": 1000,
+    "bundleCost": 439.1,
+    "muteReorder": true
+   },
+   {
+    "id": "x308",
+    "label": "Brown",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 1,
+    "unitCost": 0.4391,
+    "bundleQty": 1000,
+    "bundleCost": 439.1
+   },
+   {
+    "id": "x309",
+    "label": "Light Brown",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 0.4391,
+    "bundleQty": 1000,
+    "bundleCost": 439.1
+   },
+   {
+    "id": "x310",
+    "label": "Gray",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 0.4391,
+    "bundleQty": 1000,
+    "bundleCost": 439.1
+   }
+  ]
+ },
+ {
+  "id": "g1",
+  "name": "Base Track (3M)",
+  "cat": "track",
+  "unit": "3ft section",
+  "taxPct": null,
+  "shippingEst": null,
+  "variants": [
+   {
+    "id": "g1v1",
+    "label": "White",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 10,
+    "unitCost": 3.74,
+    "bundleQty": null,
+    "bundleCost": null
+   },
+   {
+    "id": "x334",
+    "label": "Black",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 3.74,
+    "bundleQty": null,
+    "bundleCost": null
+   },
+   {
+    "id": "x335",
+    "label": "Sand",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 3.74,
+    "bundleQty": null,
+    "bundleCost": null
+   },
+   {
+    "id": "x336",
+    "label": "Brown",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 3.74,
+    "bundleQty": null,
+    "bundleCost": null
+   },
+   {
+    "id": "x337",
+    "label": "Light Brown",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 3.74,
+    "bundleQty": null,
+    "bundleCost": null
+   },
+   {
+    "id": "x338",
+    "label": "Gray",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 3.74,
+    "bundleQty": null,
+    "bundleCost": null
+   }
+  ]
+ },
+ {
+  "id": "x360",
+  "name": "Aluminum Track & Covers",
+  "cat": "track",
+  "unit": "4ft Track",
+  "taxPct": null,
+  "shippingEst": null,
+  "variants": [
+   {
+    "id": "x359",
+    "label": "White",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 8.338,
+    "bundleQty": 40,
+    "bundleCost": 333.52
+   },
+   {
+    "id": "x441",
+    "label": "Black",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 8.338,
+    "bundleQty": null,
+    "bundleCost": null
+   },
+   {
+    "id": "x442",
+    "label": "Grey Beige",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 8.338,
+    "bundleQty": null,
+    "bundleCost": null
+   }
+  ]
+ },
+ {
+  "id": "g4",
+  "name": "Pebble Clips",
+  "cat": "track",
+  "unit": "each",
+  "taxPct": null,
+  "shippingEst": null,
+  "variants": [
+   {
+    "id": "g4v1",
+    "label": null,
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 0.605,
+    "bundleQty": null,
+    "bundleCost": null
+   }
+  ]
+ },
+ {
+  "id": "g6",
+  "name": "Lite Clip Strips",
+  "cat": "track",
+  "unit": "pack",
+  "taxPct": null,
+  "shippingEst": null,
+  "variants": [
+   {
+    "id": "g6v1",
+    "label": null,
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 777.4,
+    "bundleQty": null,
+    "bundleCost": null
+   }
+  ]
+ },
+ {
+  "id": "g7",
+  "name": "RGBW Pebbles",
+  "cat": "lights",
+  "unit": "strand",
+  "taxPct": null,
+  "shippingEst": null,
+  "variants": [
+   {
+    "id": "g7v1",
+    "label": "25ft (\u00d716)",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 16,
+    "unitCost": 110.3125,
+    "bundleQty": 16,
+    "bundleCost": 1765
+   },
+   {
+    "id": "g7v2",
+    "label": "10ft (\u00d720)",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 20,
+    "unitCost": 50.75,
+    "bundleQty": 20,
+    "bundleCost": 1015
+   },
+   {
+    "id": "g7v3",
+    "label": "5ft (\u00d730)",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 20,
+    "unitCost": 25.8333,
+    "bundleQty": 30,
+    "bundleCost": 775
+   },
+   {
+    "id": "g7v4",
+    "label": "2ft (\u00d730)",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 20,
+    "unitCost": 11,
+    "bundleQty": 30,
+    "bundleCost": 330
+   },
+   {
+    "id": "g7v5",
+    "label": "1ft (\u00d730)",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 20,
+    "unitCost": 7,
+    "bundleQty": 30,
+    "bundleCost": 210
+   }
+  ]
+ },
+ {
+  "id": "g8",
+  "name": "RGBW Pearls",
+  "cat": "lights",
+  "unit": "strand",
+  "taxPct": null,
+  "shippingEst": null,
+  "variants": [
+   {
+    "id": "g8v1",
+    "label": "25ft",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 6.3344,
+    "bundleQty": 25,
+    "bundleCost": 158.36
+   },
+   {
+    "id": "g8v2",
+    "label": "10ft",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 6.596,
+    "bundleQty": 10,
+    "bundleCost": 65.96
+   },
+   {
+    "id": "g8v3",
+    "label": "5ft",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 6.754,
+    "bundleQty": 5,
+    "bundleCost": 33.77
+   },
+   {
+    "id": "g8v4",
+    "label": "2ft",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 8.78,
+    "bundleQty": 2,
+    "bundleCost": 17.56
+   },
+   {
+    "id": "g8v5",
+    "label": "1ft",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": null,
+    "bundleQty": null,
+    "bundleCost": null
+   }
+  ]
+ },
+ {
+  "id": "g9",
+  "name": "RGBW C9",
+  "cat": "lights",
+  "unit": "strand",
+  "taxPct": null,
+  "shippingEst": null,
+  "variants": [
+   {
+    "id": "g9v1",
+    "label": "30ft (25 bulbs)",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 109.96,
+    "bundleQty": 1,
+    "bundleCost": 109.96,
+    "muteReorder": true
+   },
+   {
+    "id": "g9v2",
+    "label": "12.5ft (10 bulbs)",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 48.36,
+    "bundleQty": 1,
+    "bundleCost": 48.36
+   },
+   {
+    "id": "g9v3",
+    "label": "6.25ft (5 bulbs)",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 21.96,
+    "bundleQty": 1,
+    "bundleCost": 21.96
+   },
+   {
+    "id": "g9v4",
+    "label": "2.5ft (2 bulbs)",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 9.64,
+    "bundleQty": 1,
+    "bundleCost": 9.64,
+    "muteReorder": true
+   },
+   {
+    "id": "g9v5",
+    "label": "1.25ft (1 bulb)",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 7,
+    "bundleQty": 1,
+    "bundleCost": 7,
+    "muteReorder": true
+   }
+  ]
+ },
+ {
+  "id": "g10",
+  "name": "Extension Wire",
+  "cat": "wire",
+  "unit": "wire",
+  "taxPct": null,
+  "shippingEst": null,
+  "variants": [
+   {
+    "id": "x314",
+    "label": "10ft White",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 19.32,
+    "bundleQty": 20,
+    "bundleCost": 386.4
+   },
+   {
+    "id": "x315",
+    "label": "10ft Black",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 19.32,
+    "bundleQty": 20,
+    "bundleCost": 386.4
+   },
+   {
+    "id": "x316",
+    "label": "10ft Sand",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 19.32,
+    "bundleQty": 20,
+    "bundleCost": 386.4
+   },
+   {
+    "id": "x317",
+    "label": "5ft White",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 12.28,
+    "bundleQty": 20,
+    "bundleCost": 245.6
+   },
+   {
+    "id": "x318",
+    "label": "5ft Black",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 12.28,
+    "bundleQty": 20,
+    "bundleCost": 245.6
+   },
+   {
+    "id": "x319",
+    "label": "5ft Sand",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 12.28,
+    "bundleQty": 20,
+    "bundleCost": 245.6
+   },
+   {
+    "id": "x320",
+    "label": "2ft White",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 8.76,
+    "bundleQty": 20,
+    "bundleCost": 175.2
+   },
+   {
+    "id": "x321",
+    "label": "2ft Black",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 8.76,
+    "bundleQty": 20,
+    "bundleCost": 175.2
+   },
+   {
+    "id": "x322",
+    "label": "2ft Sand",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 8.76,
+    "bundleQty": 20,
+    "bundleCost": 175.2
+   },
+   {
+    "id": "x323",
+    "label": "1ft White",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 7,
+    "bundleQty": 20,
+    "bundleCost": 140
+   },
+   {
+    "id": "x324",
+    "label": "1ft Black",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 7,
+    "bundleQty": 20,
+    "bundleCost": 140
+   },
+   {
+    "id": "x325",
+    "label": "1ft Sand",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 7,
+    "bundleQty": 20,
+    "bundleCost": 140
+   },
+   {
+    "id": "x390",
+    "label": "50ft White",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 65.96,
+    "bundleQty": 1,
+    "bundleCost": 65.96
+   }
+  ]
+ },
+ {
+  "id": "g11",
+  "name": "Power Supply",
+  "cat": "power",
+  "unit": "each",
+  "taxPct": null,
+  "shippingEst": null,
+  "variants": [
+   {
+    "id": "g11v1",
+    "label": "4.17A (100W)",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 1,
+    "unitCost": 70.4,
+    "bundleQty": 15,
+    "bundleCost": 1056
+   },
+   {
+    "id": "g11v2",
+    "label": "5.0A",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 76.2667,
+    "bundleQty": 15,
+    "bundleCost": 1144
+   }
+  ]
+ },
+ {
+  "id": "g12",
+  "name": "WEC Controller",
+  "cat": "controllers",
+  "unit": "each",
+  "taxPct": null,
+  "shippingEst": null,
+  "variants": [
+   {
+    "id": "g12v1",
+    "label": "Mini (WEC3)",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 110,
+    "bundleQty": 20,
+    "bundleCost": 2200
+   },
+   {
+    "id": "g12v2",
+    "label": "Boss (WEC3)",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 1,
+    "unitCost": 193.56,
+    "bundleQty": 1,
+    "bundleCost": 193.56
+   },
+   {
+    "id": "g12v3",
+    "label": "Dual Port (WEC3)",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 1,
+    "unitCost": 219.96,
+    "bundleQty": 1,
+    "bundleCost": 219.96
+   }
+  ]
+ },
+ {
+  "id": "g13",
+  "name": "T Connectors",
+  "cat": "connectors",
+  "unit": "each",
+  "taxPct": null,
+  "shippingEst": null,
+  "variants": [
+   {
+    "id": "g13v1",
+    "label": "Power Tee (White)",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 22.84,
+    "bundleQty": 1,
+    "bundleCost": 22.84
+   },
+   {
+    "id": "x326",
+    "label": "Power Tee (Black)",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 22.84,
+    "bundleQty": 1,
+    "bundleCost": 22.84
+   },
+   {
+    "id": "x331",
+    "label": "Mini Tee (White)",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 6.556,
+    "bundleQty": 20,
+    "bundleCost": 131.12
+   },
+   {
+    "id": "x332",
+    "label": "Mini Tee (Black)",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 6.556,
+    "bundleQty": 20,
+    "bundleCost": 131.12
+   }
+  ]
+ },
+ {
+  "id": "g15",
+  "name": "Signal Booster",
+  "cat": "connectors",
+  "unit": "each",
+  "taxPct": null,
+  "shippingEst": null,
+  "variants": [
+   {
+    "id": "g15v1",
+    "label": null,
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 10.95,
+    "bundleQty": 1,
+    "bundleCost": 10.95
+   }
+  ]
+ },
+ {
+  "id": "g16",
+  "name": "Conversion Cable",
+  "cat": "connectors",
+  "unit": "each",
+  "taxPct": null,
+  "shippingEst": null,
+  "variants": [
+   {
+    "id": "g16v1",
+    "label": "2-to-4 Pin",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 7,
+    "bundleQty": null,
+    "bundleCost": null
+   },
+   {
+    "id": "g16v2",
+    "label": "3-to-4 Pin",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 0,
+    "unitCost": 8.76,
+    "bundleQty": null,
+    "bundleCost": null
+   }
+  ]
+ },
+ {
+  "id": "x351",
+  "name": "Bistro Lights",
+  "cat": "lights",
+  "unit": "each",
+  "taxPct": null,
+  "shippingEst": null,
+  "variants": [
+   {
+    "id": "x345",
+    "label": "50ft (25 bulbs)",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 175.96,
+    "bundleQty": 1,
+    "bundleCost": 175.96
+   },
+   {
+    "id": "x346",
+    "label": "40ft (20 bulbs)",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 140.76,
+    "bundleQty": 1,
+    "bundleCost": 140.76
+   },
+   {
+    "id": "x347",
+    "label": "20ft (10 bulbs)",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 70.36,
+    "bundleQty": 1,
+    "bundleCost": 70.36
+   },
+   {
+    "id": "x348",
+    "label": "10ft (5 bulbs)",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 39.56,
+    "bundleQty": 1,
+    "bundleCost": 39.56
+   },
+   {
+    "id": "x349",
+    "label": "4ft (2 bulbs)",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 18.44,
+    "bundleQty": 1,
+    "bundleCost": 18.44
+   },
+   {
+    "id": "x350",
+    "label": "2ft (1 bulb)",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 10.11,
+    "bundleQty": 1,
+    "bundleCost": 10.11
+   }
+  ]
+ },
+ {
+  "id": "x363",
+  "name": "RGBW+2 LIGHT BAR",
+  "cat": "lights",
+  "unit": "each",
+  "taxPct": null,
+  "shippingEst": null,
+  "variants": [
+   {
+    "id": "x361",
+    "label": "1 meter",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 43.96,
+    "bundleQty": null,
+    "bundleCost": null
+   },
+   {
+    "id": "x362",
+    "label": "1 foot",
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": 16.68,
+    "bundleQty": null,
+    "bundleCost": null
+   }
+  ]
+ },
+ {
+  "id": "x420",
+  "name": "Screws",
+  "cat": "kits",
+  "unit": "Boxes",
+  "taxPct": null,
+  "shippingEst": null,
+  "variants": [
+   {
+    "id": "x419",
+    "label": null,
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": null,
+    "bundleQty": null,
+    "bundleCost": null
+   }
+  ]
+ },
+ {
+  "id": "x422",
+  "name": "Waterproof box",
+  "cat": "kits",
+  "unit": "each",
+  "taxPct": null,
+  "shippingEst": null,
+  "variants": [
+   {
+    "id": "x421",
+    "label": null,
+    "qty": 50,
+    "reserved": 0,
+    "reorderAt": 5,
+    "unitCost": null,
+    "bundleQty": null,
+    "bundleCost": null
+   }
+  ]
+ }
+]
