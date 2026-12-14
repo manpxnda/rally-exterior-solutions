@@ -186,7 +186,7 @@ journey pages, guides, FAQs. Legacy cleaning per-sq-ft pricing is **not** covere
   generic; 51 location intros still mention cleaning + lighting together; `/lp/*` ad copy vs new
   CTA labels; confirm GoHighLevel workflows branch on the `service` field.
 
-## 12. Quiet mode (2026-12-14, branch `quiet-cleaning`)
+## 12. Quiet mode (merged + LIVE 2026-12-14)
 
 Jason's call after the 2026-12-14 non-lighting audit (`docs/NON-LIGHTING-AUDIT-2026-12-14.md`):
 **keep the cleaning pages live, remove every cross-reference, and keep cleaning out of every form
