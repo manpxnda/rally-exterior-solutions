@@ -70,10 +70,14 @@ export default async function ServicePage({ params }: Params) {
   // three — tail pages like paver sealing & commercial get real in-body links.
   const sameCat = services.filter((s) => s.category === service.category);
   const catIdx = sameCat.findIndex((s) => s.slug === service.slug);
+  // Quiet mode (2026-12-14): lighting pages only ever suggest lighting; the
+  // cleaning pages keep their own siblings first (as before).
   const related = [
     ...sameCat.slice(catIdx + 1),
     ...sameCat.slice(0, catIdx),
-    ...services.filter((s) => s.category !== service.category),
+    ...(service.category === "lighting"
+      ? []
+      : services.filter((s) => s.category !== service.category)),
   ].slice(0, 3);
   const reviews = testimonialsForService(service.slug, 3);
   const guide = getGuideForService(service.slug);
@@ -339,7 +343,13 @@ export default async function ServicePage({ params }: Params) {
           title="Other ways Rally can help"
           className="mb-10"
         />
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+          className={
+            related.length > 2
+              ? "grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+              : "mx-auto grid max-w-3xl gap-5 sm:grid-cols-2"
+          }
+        >
           {related.map((s: Service) => (
             <ServiceCard key={s.slug} service={s} />
           ))}

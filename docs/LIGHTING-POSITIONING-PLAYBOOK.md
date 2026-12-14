@@ -20,6 +20,8 @@ Read this before changing the homepage, navigation, forms, pricing copy, or any 
   available, and stay on the site** — pages, URLs, SEO, internal links, sitemap. They are simply
   not featured on the homepage. Brand architecture: *Primary business: Exterior Lighting.
   Also available: Other Exterior Services.*
+  **Superseded 2026-12-14 by §12 (quiet mode):** the pages, URLs, redirects and sitemap entries
+  stay, but every internal link to them and every mention on a lighting, hub or city page is gone.
 - The visitor should think: **"These are THE lighting people around here."** Not "they do a bunch
   of exterior stuff." A returning washing customer should still quickly see "Yes, Rally still does this."
 
@@ -108,15 +110,11 @@ journey pages, guides, FAQs. Legacy cleaning per-sq-ft pricing is **not** covere
 
 ## 6. Navigation & footer
 
-- Header: Permanent Lighting · Christmas Lighting · Landscape Lighting · Gallery · Why Rally ·
-  **Other Services ▼** (visually quieter; lists the real cleaning pages + All services) · phone ·
-  Start My Project (chooser).
-- Mobile menu: the five lighting-first links, then a compact "Other Services" group, then
-  Design My Home / Get My Christmas Quote / Call. Never make a mobile user scroll past seven washing
-  services to find Christmas.
-- Footer: Exterior Lighting column · Other Exterior Services column · Company column.
-- Homepage: never re-add a washing section; only the one quiet line above the footer
-  ("Looking for pressure washing or exterior cleaning? Rally still offers those too.").
+- Header (quiet mode, 2026-12-14): Permanent Lighting · Christmas Lighting · Landscape Lighting ·
+  Gallery · Why Rally · phone · Start My Project (chooser). No "Other Services" dropdown.
+- Mobile menu: the five lighting links, then Design My Home / Get My Christmas Quote / Call.
+- Footer: Exterior Lighting column · Company column (the "Other Exterior Services" column is gone).
+- Homepage: never add a washing section or a washing mention of any kind.
 - Sticky mobile bar's primary action follows the page's service.
 
 ## 7. Proof, reviews, photos, logos — what's verified
@@ -138,14 +136,16 @@ journey pages, guides, FAQs. Legacy cleaning per-sq-ft pricing is **not** covere
 
 ## 8. SEO / safety rules
 
-- Don't remove, rename or orphan washing pages. Don't change URL slugs without approval; if one
-  ever must change: tell Jason first, document old → new, add a 301.
-- Keep sitemap inclusion, "Other Services" nav, footer links, service-area links.
-- Homepage authority = exterior lighting; dedicated legacy pages keep their washing keywords.
-- Location pages describe Rally overall → lighting first, then "Rally also offers exterior
-  cleaning in {city}". Service×city pages (e.g. "Pressure Washing Wheeling WV") stay about that
-  service — intent matters. Legacy pages may carry one subtle "Rally also specializes in exterior
-  lighting" cross-link; it must not interfere with the washing conversion.
+- Don't remove or rename washing pages. Don't change URL slugs without approval; if one ever
+  must change: tell Jason first, document old → new, add a 301.
+- Keep sitemap inclusion and the old-URL redirects. Since 2026-12-14 (quiet mode, §12) the washing
+  pages are deliberately **unlinked** from the lighting site — only cleaning pages link to cleaning
+  pages (their own related cards, guide call-outs and city cross-links).
+- Homepage authority = exterior lighting; dedicated cleaning pages keep their washing keywords.
+- Location pages are lighting-only. Service×city pages stay about their service — the cleaning
+  ones render `cleaningIntro` / `cleaningContext` from `locations.ts`, the lighting ones `intro` /
+  `context`. Cleaning pages may carry one subtle "Rally also specializes in exterior lighting"
+  cross-link; it must not interfere with the washing conversion.
 - Preserve every tracking script, form destination, webhook, consent field, UTM capture. Flag
   rather than remove anything you can't verify (GoHighLevel automations live outside the code).
 
@@ -185,3 +185,34 @@ journey pages, guides, FAQs. Legacy cleaning per-sq-ft pricing is **not** covere
 - Open: exact Google star rating; dedicated landscape photo; higher-res hero; About page still
   generic; 51 location intros still mention cleaning + lighting together; `/lp/*` ad copy vs new
   CTA labels; confirm GoHighLevel workflows branch on the `service` field.
+
+## 12. Quiet mode (2026-12-14, branch `quiet-cleaning`)
+
+Jason's call after the 2026-12-14 non-lighting audit (`docs/NON-LIGHTING-AUDIT-2026-12-14.md`):
+**keep the cleaning pages live, remove every cross-reference, and keep cleaning out of every form
+that is not itself part of a washing journey.**
+
+- **Still live, still indexable:** the 7 cleaning service pages, 14 cleaning service×city pages,
+  6 cleaning guides, 7 `/lp/<cleaning>` ad pages, the sitemap entries and the old-URL redirects.
+  Those pages keep their own forms (all services), FAQs, reviews, before/after pairs, related
+  cleaning cards, guide call-outs and city cross-links.
+- **Gone from everywhere else:** the "Other Services" nav dropdown, the footer column, the
+  `/services` cleaning section, the cleaning guides on `/guides`, the cleaning pills on `/locations`,
+  the gallery "Exterior Cleaning" tab, the cleaning reviews on `/reviews` (+ Review schema),
+  the "Pressure & Power Washing" card on lighting service pages, the About story line + driveway
+  photo, the contact-page washing line, `site.description`'s "cleaning services also available",
+  the meta keywords, the LocalBusiness / location schema offers, `llms.txt`, the 404 line, the
+  CTA default headline, and all 51 city pages (title, H1, meta, keywords, copy, 9-card grid,
+  before/after sliders, FAQ, CTA, schema).
+- **Forms:** `LeadForm` (default variant) lists only the lighting services unless `defaultService`
+  is a cleaning slug (`isCleaningService()`), i.e. on a cleaning service page, `/lp/<cleaning>`, or
+  `/contact?service=<cleaning>`. The two lighting variants never had a service dropdown.
+- **Kept on purpose:** "Rally Lawn Care Services LLC" in the footer legal lines, privacy, terms,
+  SMS consent and schema `legalName` — it is the registered A2P 10DLC brand and the legal entity.
+  Ask Jason before touching it.
+- **Data layout:** `locations.ts` entries carry lighting-only `intro`/`context` (city pages,
+  lighting service×city pages) and the original `cleaningIntro`/`cleaningContext` (cleaning
+  service×city pages via `cityIntro()`/`cityContext()`). `homepageProof` in `gallery.ts` is now
+  unused data.
+- **Tests:** `tests/site/quiet-cleaning.e2e.js` + `tests/site/crawl-audit.py` (README there). Run
+  both before merging anything that touches nav, forms, city pages or the hubs.

@@ -1,7 +1,7 @@
 # Rally Exterior Solutions — Website
 
 A high-converting, SEO-optimized marketing site for **Rally Exterior Solutions**
-— premium permanent lighting, holiday lighting, and exterior cleaning across the
+— premium permanent lighting, holiday lighting, and landscape lighting across the
 Ohio Valley & Wheeling, WV region.
 
 Built to **book estimates**, not win design awards: form-first hero, sticky

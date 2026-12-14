@@ -34,7 +34,7 @@ export default function TermsPage() {
             <p>
               {site.legalName}, doing business as Rally Exterior Solutions
               (&ldquo;Rally,&rdquo; &ldquo;we,&rdquo; &ldquo;us&rdquo;), is a
-              local exterior lighting and cleaning company serving the{" "}
+              local exterior lighting company serving the{" "}
               {regionLabel} region. Contact us at {site.phoneDisplay}, by email
               at{" "}
               <a href={`mailto:${site.email}`} className="font-semibold text-ink-900 underline">

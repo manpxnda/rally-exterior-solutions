@@ -9,29 +9,25 @@ import { MediaFrame } from "@/components/ui/MediaFrame";
 import { cn } from "@/lib/cn";
 
 /**
- * Gallery filters — lighting first (2026 repositioning).
- * "Cleaning" keeps every legacy before/after pair reachable; it's just no
- * longer the default view.
+ * Gallery filters — lighting only (quiet mode, 2026-12-14). The exterior
+ * cleaning before/after pairs still render on their own service pages.
  */
 export type GalleryFilter =
   | "lighting"
   | "permanent-lighting"
   | "holiday-lighting"
-  | "landscape-lighting"
-  | "cleaning";
+  | "landscape-lighting";
 
 const tabs: { key: GalleryFilter; label: string }[] = [
   { key: "lighting", label: "All Lighting" },
   { key: "permanent-lighting", label: "Permanent" },
   { key: "holiday-lighting", label: "Christmas" },
   { key: "landscape-lighting", label: "Landscape" },
-  { key: "cleaning", label: "Exterior Cleaning" },
 ];
 
 function matches(serviceSlug: string, filter: GalleryFilter) {
   const category = getService(serviceSlug)?.category;
   if (filter === "lighting") return category === "lighting";
-  if (filter === "cleaning") return category === "cleaning";
   return serviceSlug === filter;
 }
 
@@ -57,8 +53,7 @@ export function GalleryGrid({ initial = "lighting" }: { initial?: GalleryFilter 
               "rounded-full px-5 py-2.5 text-sm font-semibold transition-colors",
               filter === t.key
                 ? "bg-ink-900 text-white"
-                : "border border-ink-200 bg-white text-ink-700 hover:border-ink-900",
-              t.key === "cleaning" && filter !== t.key && "text-ink-500"
+                : "border border-ink-200 bg-white text-ink-700 hover:border-ink-900"
             )}
           >
             {t.label}
@@ -99,7 +94,7 @@ export function GalleryGrid({ initial = "lighting" }: { initial?: GalleryFilter 
         </>
       )}
 
-      {/* Before / after sliders (exterior cleaning) */}
+      {/* Before / after sliders (none for lighting yet — kept for future pairs) */}
       {bas.length > 0 && (
         <>
           <h2 className={cn("mb-6 text-center text-sm font-bold uppercase tracking-wider text-gold-600", shows.length > 0 && "mt-16")}>

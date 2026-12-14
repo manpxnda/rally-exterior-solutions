@@ -54,7 +54,7 @@ export default function AboutPage() {
       <PageHeader
         eyebrow="Why Rally"
         title="The lighting people around here"
-        description={`We started Rally to give Ohio Valley homeowners an exterior company they can actually count on — one that shows up, communicates, and delivers results worth bragging about. Today that means exterior lighting first: permanent, Christmas, and landscape.`}
+        description={`We started Rally to give Ohio Valley homeowners an exterior lighting company they can actually count on — one that shows up, communicates, and delivers results worth bragging about: permanent, Christmas, and landscape lighting.`}
         crumbs={[
           { name: "Home", href: "/" },
           { name: "About", href: "/about" },
@@ -92,9 +92,8 @@ export default function AboutPage() {
                 Rally designs and installs exterior lighting — permanent lighting
                 built around the architecture of the home, Christmas lighting
                 handled from design to January takedown, and landscape lighting
-                beyond the roofline. The same fully insured team also handles
-                house, roof, and concrete cleaning, and we treat your property
-                like it&apos;s our own either way.
+                beyond the roofline. We&apos;re fully insured, and we treat your
+                property like it&apos;s our own.
               </p>
               <p>
                 We&apos;re local, we&apos;re responsive, and we stand behind our
@@ -104,9 +103,9 @@ export default function AboutPage() {
             </div>
           </div>
           <MediaFrame
-            src="/images/team/rally-driveway.png"
-            alt="Rally Exterior Solutions surface-cleaning a driveway in the Ohio Valley"
-            aspect="portrait"
+            src="/images/lighting/permanent-warm-white.jpg"
+            alt="A Rally permanent lighting installation glowing warm white along the roofline of an Ohio Valley home"
+            aspect="photo"
             className="shadow-cardHover"
           />
         </div>

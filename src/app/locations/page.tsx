@@ -15,13 +15,16 @@ import { breadcrumbSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
   title: `Service Area — ${locations.length} Towns Across the Ohio Valley & Wheeling, WV`,
-  description: `Rally serves ${locations.length} towns across ${regionLabel} — pressure washing, house washing, gutter cleaning, permanent & Christmas lighting. Find your city for local details & free quotes.`,
+  description: `Rally serves ${locations.length} towns across ${regionLabel} with permanent exterior lighting, Christmas light installation, and landscape lighting. Find your city for local details, a free design consultation, or a Christmas quote.`,
   alternates: { canonical: "/locations" },
 };
 
 // Invert the service×city combos: city → services with a dedicated local page.
 const comboServicesByCity = new Map<string, string[]>();
-Object.entries(serviceCityCombos).forEach(([svc, cities]) =>
+// Quiet mode (2026-12-14): only the lighting combos are surfaced here.
+Object.entries(serviceCityCombos)
+  .filter(([svc]) => getService(svc)?.category === "lighting")
+  .forEach(([svc, cities]) =>
   cities.forEach((c) =>
     comboServicesByCity.set(c, [...(comboServicesByCity.get(c) ?? []), svc])
   )
@@ -42,7 +45,7 @@ export default function LocationsPage() {
 
       <PageHeader
         eyebrow="Service Area"
-        title={`Exterior cleaning & lighting across the ${regionLabel} region`}
+        title={`Exterior lighting across the ${regionLabel} region`}
         description={`Locally owned and operating within about ${site.geo.serviceRadiusMiles} miles of Wheeling, WV — both sides of the Ohio River. Find your town below.`}
         crumbs={[
           { name: "Home", href: "/" },

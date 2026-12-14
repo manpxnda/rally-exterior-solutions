@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { services } from "@/data/services";
+import { services, lightingServices, isCleaningService } from "@/data/services";
 import { getAttribution, trackLeadSubmit } from "@/lib/analytics";
 import { Button } from "@/components/ui/Button";
 import { ConsentCheckboxes } from "@/components/ConsentCheckboxes";
@@ -13,7 +13,8 @@ type Status = "idle" | "submitting" | "success" | "error";
 
 /**
  * Two lighting journeys + the original generic form.
- *  - "default"   → unchanged legacy estimate form (all services, ZIP, details)
+ *  - "default"   → generic estimate form (ZIP, details; lighting services only,
+ *                   cleaning options appear only inside a cleaning journey)
  *  - "permanent" → design-consultation request (address + what the home should feel like)
  *  - "christmas" → remote-quote request (address + look + optional front-of-home photo)
  * All variants post the same payload shape to /api/lead; the lighting variants
@@ -70,6 +71,10 @@ export function LeadForm({
 
   const isLighting = variant !== "default";
   const serviceSlug = VARIANT_SERVICE[variant] ?? defaultService;
+  // Quiet mode (2026-12-14): the generic dropdown lists the cleaning services only
+  // when the visitor is already in a washing journey — a cleaning service page,
+  // /lp/<cleaning>, or /contact?service=<cleaning>. Everywhere else: lighting only.
+  const serviceOptions = isCleaningService(defaultService) ? services : lightingServices;
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -311,7 +316,7 @@ export function LeadForm({
 
           <SelectField label="What can we help with?" name="service" defaultValue={defaultService}>
             <option value="">Select a service (or “not sure yet”)</option>
-            {services.map((s) => (
+            {serviceOptions.map((s) => (
               <option key={s.slug} value={s.slug}>
                 {s.name}
               </option>

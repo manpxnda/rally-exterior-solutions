@@ -11,7 +11,7 @@ import { breadcrumbSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
   title: "Lighting Gallery — Permanent & Christmas Lighting Projects",
-  description: `Real Rally Exterior Solutions lighting projects across the ${regionLabel} region: permanent roofline lighting, Christmas displays, and landscape lighting — plus before-and-after results from our exterior cleaning work.`,
+  description: `Real Rally Exterior Solutions lighting projects across the ${regionLabel} region: permanent roofline lighting, Christmas displays, and landscape lighting on real homes.`,
   alternates: { canonical: "/gallery" },
 };
 
@@ -28,7 +28,7 @@ export default function GalleryPage() {
       <PageHeader
         eyebrow="Lighting Gallery"
         title="Real Rally homes, after dark"
-        description="Permanent lighting, Christmas displays, and landscape lighting on real Ohio Valley homes. Exterior cleaning before-and-afters live under their own tab."
+        description="Permanent lighting, Christmas displays, and landscape lighting on real Ohio Valley homes."
         crumbs={[
           { name: "Home", href: "/" },
           { name: "Gallery", href: "/gallery" },

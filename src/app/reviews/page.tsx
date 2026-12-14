@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { testimonials, lightingTestimonials, cleaningTestimonials, type Testimonial } from "@/data/testimonials";
+import { lightingTestimonials, type Testimonial } from "@/data/testimonials";
 import { getService } from "@/data/services";
 import { site, regionLabel } from "@/lib/site";
 
@@ -16,7 +16,7 @@ import { reviewsSchema, breadcrumbSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
   title: `Reviews — ${site.stats.reviewRating}★ from ${site.stats.reviewCount}+ Local Customers`,
-  description: `Read real Google reviews of Rally Exterior Solutions — rated ${site.stats.reviewRating}★ by ${site.stats.reviewCount}+ homeowners across the ${regionLabel} region for permanent lighting, Christmas lighting, and exterior services.`,
+  description: `Read real Google reviews of Rally Exterior Solutions — rated ${site.stats.reviewRating}★ by ${site.stats.reviewCount}+ homeowners across the ${regionLabel} region for permanent lighting, Christmas lighting, and landscape lighting.`,
   alternates: { canonical: "/reviews" },
 };
 
@@ -25,7 +25,7 @@ export default function ReviewsPage() {
     <>
       <JsonLd
         data={[
-          reviewsSchema(testimonials),
+          reviewsSchema(lightingTestimonials),
           breadcrumbSchema([
             { name: "Home", url: "/" },
             { name: "Reviews", url: "/reviews" },
@@ -84,15 +84,6 @@ export default function ReviewsPage() {
         />
         <ReviewGrid items={lightingTestimonials} />
 
-        {/* Exterior cleaning reviews — preserved, grouped below */}
-        {cleaningTestimonials.length > 0 && (
-          <>
-            <h2 className="mb-6 mt-16 text-center text-sm font-bold uppercase tracking-wider text-ink-400">
-              Exterior cleaning reviews
-            </h2>
-            <ReviewGrid items={cleaningTestimonials} muted />
-          </>
-        )}
 
         {/* Leave-a-review CTA */}
         <div className="mt-14 rounded-2xl border border-ink-100 bg-ink-50 p-8 text-center">

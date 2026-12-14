@@ -7,8 +7,8 @@ import { CallLink } from "@/components/CallButton";
 import { Button } from "@/components/ui/Button";
 
 /**
- * Site footer — lighting first, legacy services preserved under
- * "Other Exterior Services" so every existing page keeps an internal link.
+ * Site footer — exterior lighting only (quiet mode, 2026-12-14: the cleaning
+ * pages stay live but are not linked from here).
  */
 export function Footer() {
   const year = new Date().getFullYear();
@@ -45,7 +45,7 @@ export function Footer() {
 
       <div className="container grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-12">
         {/* Brand — official white "Rally Exterior Solutions" wordmark */}
-        <div className="lg:col-span-4">
+        <div className="lg:col-span-5">
           <Logo tone="light" />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink-300">
             Professional exterior lighting — permanent, Christmas, and landscape
@@ -95,7 +95,7 @@ export function Footer() {
         </div>
 
         {/* Exterior Lighting */}
-        <div className="lg:col-span-3">
+        <div className="lg:col-span-4">
           <h3 className="text-sm font-bold uppercase tracking-wider text-white">
             Exterior Lighting
           </h3>
@@ -110,24 +110,9 @@ export function Footer() {
           </ul>
         </div>
 
-        {/* Other exterior services (legacy, preserved) */}
-        <div className="lg:col-span-3">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-ink-300">
-            Other Exterior Services
-          </h3>
-          <ul className="mt-4 space-y-2.5 text-sm">
-            {footerNav.otherServices.map((l) => (
-              <li key={l.href}>
-                <Link href={l.href} className="text-ink-400 hover:text-white">
-                  {l.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
 
         {/* Company */}
-        <div className="lg:col-span-2">
+        <div className="lg:col-span-3">
           <h3 className="text-sm font-bold uppercase tracking-wider text-white">
             Company
           </h3>

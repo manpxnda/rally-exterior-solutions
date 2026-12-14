@@ -538,4 +538,8 @@ export function getServiceSlugs(): string[] {
 
 export const lightingServices = services.filter((s) => s.category === "lighting");
 export const cleaningServices = services.filter((s) => s.category === "cleaning");
+/** True when `slug` is one of the exterior cleaning services (quiet-mode gating). */
+export function isCleaningService(slug?: string): boolean {
+  return !!slug && cleaningServices.some((s) => s.slug === slug);
+}
 export const featuredServices = services.filter((s) => s.featured);

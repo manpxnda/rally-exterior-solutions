@@ -56,8 +56,8 @@ export const guarantee = {
 /** Big-picture reasons to choose Rally (the 'why us' grid). */
 export const whyRally = [
   {
-    title: "One company for your whole exterior",
-    body: "Lighting, washing, concrete, sealing — no juggling five different contractors.",
+    title: "One team for all your exterior lighting",
+    body: "Permanent, Christmas, and landscape lighting from one local crew — designed, installed, and supported.",
     icon: "layers",
   },
   {

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { services } from "@/data/services";
+import { lightingServices } from "@/data/services";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { CallButton } from "@/components/CallButton";
@@ -13,8 +13,8 @@ export default function NotFound() {
           We couldn&apos;t find that page
         </h1>
         <p className="mx-auto mt-4 max-w-md text-ink-200">
-          The page may have moved — but we&apos;re still here to brighten and
-          clean up your property.
+          The page may have moved — but we&apos;re still here to light up your
+          home after dark.
         </p>
 
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -31,10 +31,10 @@ export default function NotFound() {
 
         <div className="mt-12">
           <p className="text-sm font-semibold uppercase tracking-wider text-ink-400">
-            Popular services
+            Lighting services
           </p>
           <div className="mx-auto mt-4 flex max-w-2xl flex-wrap justify-center gap-2.5">
-            {services.map((s) => (
+            {lightingServices.map((s) => (
               <Link
                 key={s.slug}
                 href={`/services/${s.slug}`}

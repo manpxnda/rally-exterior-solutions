@@ -16,7 +16,7 @@ export function Guarantee() {
               {guarantee.title}
             </h2>
             <p className="mt-3 text-ink-200">
-              Hiring an exterior company shouldn&apos;t feel risky. Here&apos;s
+              Hiring a contractor shouldn&apos;t feel risky. Here&apos;s
               our commitment to you, every single time.
             </p>
           </div>

@@ -1,19 +1,20 @@
-import { services, cleaningServices } from "@/data/services";
+import { services } from "@/data/services";
 
 export type NavLink = {
   label: string;
   href: string;
-  /** Rendered smaller/quieter — used for the legacy "Other Services" menu. */
+  /** Rendered smaller/quieter (kept for any future secondary menu). */
   muted?: boolean;
   children?: { label: string; href: string }[];
 };
 
 /**
- * PRIMARY NAVIGATION — lighting first (2026 repositioning).
+ * PRIMARY NAVIGATION — lighting only ("quiet mode", 2026-12-14).
  * ----------------------------------------------------------------------------
- * Rally's front door is exterior lighting. The legacy cleaning services keep
- * every page and URL, but live under an understated "Other Services" menu so
- * they stay reachable (customers + crawlers) without competing with lighting.
+ * Rally's front door is exterior lighting. The exterior cleaning pages stay
+ * live (and in the sitemap) for returning customers and search, but they are
+ * no longer linked from the header, footer, or any lighting/hub/city page.
+ * See docs/LIGHTING-POSITIONING-PLAYBOOK.md §12.
  */
 export const mainNav: NavLink[] = [
   { label: "Permanent Lighting", href: "/services/permanent-lighting" },
@@ -21,18 +22,6 @@ export const mainNav: NavLink[] = [
   { label: "Landscape Lighting", href: "/services/landscape-lighting" },
   { label: "Gallery", href: "/gallery" },
   { label: "Why Rally", href: "/about" },
-  {
-    label: "Other Services",
-    href: "/services",
-    muted: true,
-    children: [
-      ...cleaningServices.map((s) => ({
-        label: s.name,
-        href: `/services/${s.slug}`,
-      })),
-      { label: "All services", href: "/services" },
-    ],
-  },
 ];
 
 const lightingSlugs = ["permanent-lighting", "holiday-lighting", "landscape-lighting"];
@@ -47,11 +36,6 @@ export const footerNav = {
     { label: "Design My Home", href: "/design-consultation" },
     { label: "Get My Christmas Quote", href: "/christmas-quote" },
   ],
-  // Legacy exterior services — preserved, just not featured on the homepage.
-  otherServices: cleaningServices.map((s) => ({
-    label: s.name,
-    href: `/services/${s.slug}`,
-  })),
   company: [
     { label: "Why Rally", href: "/about" },
     { label: "Customer Reviews", href: "/reviews" },

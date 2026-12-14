@@ -3,13 +3,14 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Fragment } from "react";
 import { getLocation, getLocationSlugs, getLocationByCity } from "@/data/locations";
-import { services } from "@/data/services";
+import { lightingServices } from "@/data/services";
+import { lightingFaqs } from "@/data/faqs";
 import { site } from "@/lib/site";
 
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Section, SectionHeading } from "@/components/ui/Section";
 import { ServiceCard } from "@/components/ServiceCard";
-import { ProofSection } from "@/components/sections/ProofSection";
+import { LightingShowcase } from "@/components/sections/LightingShowcase";
 import { Testimonials } from "@/components/sections/Testimonials";
 import { ProcessSteps } from "@/components/sections/ProcessSteps";
 import { FAQ } from "@/components/sections/FAQ";
@@ -20,6 +21,11 @@ import { Icon } from "@/components/ui/Icon";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { locationSchema, breadcrumbSchema, faqSchema } from "@/lib/schema";
 
+/**
+ * City landing pages — lighting only (quiet mode, 2026-12-14). The exterior
+ * cleaning services are no longer mentioned here; the cleaning service×city
+ * pages keep their own copy via `cleaningIntro` / `cleaningContext`.
+ */
 type Params = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
@@ -30,17 +36,17 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const loc = getLocation(slug);
   if (!loc) return {};
-  const title = `${loc.city}, ${loc.state} Exterior Cleaning & Lighting`;
+  const title = `${loc.city}, ${loc.state} Exterior Lighting — Permanent & Christmas Lights`;
   return {
     title,
-    description: `${loc.intro} Free estimates on house washing, roof washing, pressure washing, and permanent & holiday lighting in ${loc.city}, ${loc.stateName}.`,
+    description: `${loc.intro} Free design consultations and Christmas lighting quotes in ${loc.city}, ${loc.stateName}.`,
     keywords: [
-      `pressure washing ${loc.city} ${loc.state}`,
-      `house washing ${loc.city}`,
-      `roof cleaning ${loc.city} ${loc.state}`,
       `permanent lighting ${loc.city}`,
+      `permanent exterior lighting ${loc.city} ${loc.state}`,
       `Christmas light installation ${loc.city} ${loc.state}`,
-      `exterior cleaning ${loc.city}`,
+      `Christmas lights ${loc.city}`,
+      `landscape lighting ${loc.city}`,
+      `exterior lighting ${loc.city} ${loc.state}`,
     ],
     alternates: { canonical: `/locations/${loc.slug}` },
     openGraph: {
@@ -66,13 +72,13 @@ export default async function LocationPage({ params }: Params) {
             { name: "Service Area", url: "/locations" },
             { name: `${loc.city}, ${loc.state}`, url: `/locations/${loc.slug}` },
           ]),
-          faqSchema(),
+          faqSchema(lightingFaqs),
         ]}
       />
 
       <PageHeader
         eyebrow={`Serving ${loc.city}, ${loc.stateName}`}
-        title={`Exterior Cleaning & Lighting in ${loc.city}, ${loc.state}`}
+        title={`Exterior Lighting in ${loc.city}, ${loc.state}`}
         description={loc.intro}
         crumbs={[
           { name: "Home", href: "/" },
@@ -81,9 +87,12 @@ export default async function LocationPage({ params }: Params) {
         ]}
       >
         <div className="flex flex-col gap-3 sm:flex-row">
-          <Button href="/contact" size="lg">
-            Get a Free {loc.city} Estimate
+          <Button href="/design-consultation" size="lg">
+            Design My Home
             <Icon name="arrowRight" className="h-5 w-5" />
+          </Button>
+          <Button href="/christmas-quote" variant="white" size="lg">
+            Get My Christmas Quote
           </Button>
           <CallButton
             source={`location_${loc.slug}_header`}
@@ -94,14 +103,14 @@ export default async function LocationPage({ params }: Params) {
         </div>
       </PageHeader>
 
-      {/* Local context + services */}
+      {/* Local context + lighting services */}
       <Section tone="white">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-sm font-semibold uppercase tracking-wider text-gold-600">
             {loc.county}
           </p>
           <h2 className="mt-3 font-display text-2xl font-bold text-ink-900 sm:text-3xl">
-            Your local exterior team in {loc.city}
+            Your local lighting team in {loc.city}
           </h2>
           <p className="mt-4 text-lg leading-relaxed text-ink-600">
             {loc.context}
@@ -111,18 +120,18 @@ export default async function LocationPage({ params }: Params) {
         <div className="mt-12">
           <SectionHeading
             eyebrow="What We Do"
-            title={`Exterior services in ${loc.city}`}
+            title={`Lighting services in ${loc.city}`}
             className="mb-10"
           />
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map((s) => (
+            {lightingServices.map((s) => (
               <ServiceCard key={s.slug} service={s} />
             ))}
           </div>
         </div>
       </Section>
 
-      <ProofSection limit={3} />
+      <LightingShowcase />
 
       <ProcessSteps />
 
@@ -172,14 +181,12 @@ export default async function LocationPage({ params }: Params) {
         </div>
       </Section>
 
-      <FAQ heading />
-      <CTASection
-        title={`Ready for a brighter, cleaner property in ${loc.city}?`}
-      />
+      <FAQ items={lightingFaqs} heading />
+      <CTASection title={`Ready to see your ${loc.city} home after dark?`} />
 
       {/* hidden helpful internal link for crawlers/users */}
       <div className="sr-only">
-        <Link href="/services">All exterior services</Link>
+        <Link href="/services">All lighting services</Link>
       </div>
     </>
   );

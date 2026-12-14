@@ -32,8 +32,8 @@ export default function PrivacyPage() {
             <p>
               {site.legalName}, doing business as Rally Exterior Solutions
               (&ldquo;Rally,&rdquo; &ldquo;we,&rdquo; &ldquo;us&rdquo;),
-              operates {site.url} and provides exterior lighting and cleaning
-              services in the {regionLabel} region. This policy explains what
+              operates {site.url} and provides exterior lighting and other
+              exterior services in the {regionLabel} region. This policy explains what
               information we collect and how we use it.
             </p>
             <p>

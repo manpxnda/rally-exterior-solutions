@@ -13,12 +13,11 @@ export const site = {
   // Legal entity — "Rally Exterior Solutions" is a trade name (DBA) of this LLC.
   // Must match the A2P 10DLC carrier registration exactly.
   legalName: "Rally Lawn Care Services LLC",
-  tagline: "Brighter Homes. Cleaner Properties. Zero Hassle.",
-  // One-sentence positioning used in meta descriptions & hero subhead.
-  // 2026 repositioning: exterior LIGHTING leads; cleaning services remain
-  // available and are described on their own pages.
+  tagline: "Your home changes after dark.",
+  // One-sentence positioning used in meta descriptions, schema & OG tags.
+  // Quiet mode (2026-12-14): lighting only — the cleaning pages describe themselves.
   description:
-    "Professional exterior lighting — permanent, Christmas, and landscape — designed, installed, and supported by Rally across Wheeling, WV and the Ohio Valley. 4.9★ from local homeowners. Exterior cleaning services also available.",
+    "Professional exterior lighting — permanent, Christmas, and landscape — designed, installed, and supported by Rally across Wheeling, WV and the Ohio Valley. 4.9★ from local homeowners.",
 
   url:
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||

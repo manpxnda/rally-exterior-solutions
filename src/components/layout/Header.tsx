@@ -12,10 +12,9 @@ import { Icon } from "@/components/ui/Icon";
 import { CallLink } from "@/components/CallButton";
 
 /**
- * Sticky site header — lighting-first navigation.
- * Legacy cleaning services live in the quieter "Other Services" dropdown
- * (mainNav item with `muted: true`) so they stay reachable without competing
- * with Permanent / Christmas / Landscape.
+ * Sticky site header — lighting-only navigation (quiet mode, 2026-12-14).
+ * The exterior cleaning pages are live but unlinked. A `muted` mainNav item
+ * would still render as a quieter dropdown / mobile group if one is ever added.
  */
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -157,7 +156,7 @@ export function Header() {
               ))}
             </div>
 
-            {/* Legacy services — quieter, still one tap away */}
+            {/* Secondary (muted) groups — none in quiet mode; kept for future menus */}
             {secondary.map((link) => (
               <div key={link.href} className="mt-3 border-t border-ink-100 pt-3">
                 <p className="px-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-ink-400">

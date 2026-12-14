@@ -3,7 +3,7 @@
  * Rendered via the <JsonLd> component (see components/seo/JsonLd.tsx).
  */
 import { site, serviceAreaCities } from "@/lib/site";
-import { services, type Service } from "@/data/services";
+import { services, type Service, lightingServices } from "@/data/services";
 import { faqs, type Faq } from "@/data/faqs";
 import { type Location } from "@/data/locations";
 import { type Guide } from "@/data/guides";
@@ -67,7 +67,7 @@ export function localBusinessSchema() {
       ratingValue: site.stats.reviewRating,
       reviewCount: site.stats.reviewCount,
     },
-    makesOffer: services.map((s) => ({
+    makesOffer: lightingServices.map((s) => ({
       "@type": "Offer",
       itemOffered: { "@type": "Service", name: s.name },
     })),
@@ -124,7 +124,7 @@ export function locationSchema(loc: Location) {
       ratingValue: site.stats.reviewRating,
       reviewCount: site.stats.reviewCount,
     },
-    makesOffer: services.map((s) => ({
+    makesOffer: lightingServices.map((s) => ({
       "@type": "Offer",
       itemOffered: {
         "@type": "Service",

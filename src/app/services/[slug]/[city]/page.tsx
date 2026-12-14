@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getService } from "@/data/services";
-import { getLocation } from "@/data/locations";
+import { getLocation, cityIntro, cityContext } from "@/data/locations";
 import { getComboCities, getAllCombos, isValidCombo } from "@/data/serviceAreas";
 import { beforeAfters, showcase } from "@/data/gallery";
 import { testimonialsForService } from "@/data/testimonials";
@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     alternates: { canonical: `/services/${service.slug}/${loc.slug}` },
     openGraph: {
       title: `${title} | ${site.name}`,
-      description: loc.intro,
+      description: cityIntro(loc, service.category),
       url: `${site.url}/services/${service.slug}/${loc.slug}`,
     },
   };
@@ -97,7 +97,7 @@ export default async function ServiceCityPage({ params }: Params) {
       <PageHeader
         eyebrow={`${categoryLabel} · ${loc.county}`}
         title={`${service.shortName} in ${loc.city}, ${loc.state}`}
-        description={`${leadIn} ${loc.intro}`}
+        description={`${leadIn} ${cityIntro(loc, service.category)}`}
         crumbs={[
           { name: "Home", href: "/" },
           { name: "Services", href: "/services" },
@@ -126,7 +126,7 @@ export default async function ServiceCityPage({ params }: Params) {
             <h2 className="font-display text-2xl font-bold text-ink-900">
               {service.shortName} for {loc.city} homes &amp; businesses
             </h2>
-            <p className="mt-4 text-lg leading-relaxed text-ink-600">{loc.context}</p>
+            <p className="mt-4 text-lg leading-relaxed text-ink-600">{cityContext(loc, service.category)}</p>
             <p className="mt-4 leading-relaxed text-ink-600">{service.description}</p>
 
             {/* Benefits */}

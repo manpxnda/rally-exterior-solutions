@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { guides } from "@/data/guides";
+import { getService } from "@/data/services";
 import { site } from "@/lib/site";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Section, SectionHeading } from "@/components/ui/Section";
@@ -12,10 +13,16 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
-  title: "Exterior Cleaning & Lighting Guides | Pricing, Tips & FAQs",
-  description: `Honest guides from ${site.name} on exterior cleaning and lighting — pricing, what to expect, and how to choose the right service in the Ohio Valley.`,
+  title: "Exterior Lighting Guides | Pricing, Tips & FAQs",
+  description: `Honest guides from ${site.name} on permanent and Christmas lighting — pricing, what to expect, and how to choose the right lighting for your home in the Ohio Valley.`,
   alternates: { canonical: "/guides" },
 };
+
+// Quiet mode (2026-12-14): only lighting guides are listed. The cleaning guides
+// stay live at their URLs and are linked from the cleaning service pages.
+const lightingGuides = guides.filter(
+  (g) => getService(g.relatedService ?? "")?.category === "lighting"
+);
 
 export default function GuidesPage() {
   return (
@@ -29,7 +36,7 @@ export default function GuidesPage() {
 
       <PageHeader
         eyebrow="Guides & Resources"
-        title="Straight answers on exterior cleaning & lighting"
+        title="Straight answers on exterior lighting"
         description="No fluff — real pricing, what to expect, and how to pick the right service for your home. Written by the team that does the work."
         crumbs={[
           { name: "Home", href: "/" },
@@ -56,7 +63,7 @@ export default function GuidesPage() {
           className="mb-12"
         />
         <div className="grid gap-5 sm:grid-cols-2">
-          {guides.map((guide) => (
+          {lightingGuides.map((guide) => (
             <Link
               key={guide.slug}
               href={`/guides/${guide.slug}`}

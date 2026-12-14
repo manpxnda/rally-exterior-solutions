@@ -82,7 +82,7 @@ export default async function ContactPage({
           </Link>
         </div>
         <p className="mt-5 text-center text-sm text-ink-500">
-          Landscape lighting, pressure washing, house or roof washing, concrete, sealing, or not sure? Use the form below.
+          Landscape lighting, or not sure where to start? Use the form below.
         </p>
       </Section>
 
