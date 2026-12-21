@@ -2,13 +2,14 @@
   "name": "rally-exterior-solutions",
   "version": "1.0.0",
   "private": true,
-  "description": "High-converting marketing website for Rally Exterior Solutions — permanent lighting, holiday lighting, and exterior cleaning in the Ohio Valley / Wheeling, WV region.",
+  "description": "High-converting marketing website for Rally Exterior Solutions \u2014 permanent lighting, holiday lighting, and exterior cleaning in the Ohio Valley / Wheeling, WV region.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:api": "node --test tests/api/lead-delivery.test.mjs"
   },
   "dependencies": {
     "@upstash/redis": "^1.39.0",

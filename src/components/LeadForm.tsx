@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { ConsentCheckboxes } from "@/components/ConsentCheckboxes";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
+import { site } from "@/lib/site";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
@@ -170,7 +171,7 @@ export function LeadForm({
       setError(
         err instanceof Error && err.message === "photo-too-large"
           ? "That photo is very large — please choose one under 15 MB, or skip the photo and we'll follow up."
-          : "Something went wrong. Please call us — we'd love to help right away."
+          : `Your request did not go through. Please call or text ${site.phoneDisplay} and we'll help right away.`
       );
       setStatus("error");
     }
