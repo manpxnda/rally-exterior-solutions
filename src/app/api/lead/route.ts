@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { site } from "@/lib/site";
+import { deliverLead } from "@/lib/leadDelivery";
 
 export const runtime = "nodejs";
 // Leads must never be statically cached.
@@ -32,10 +33,13 @@ type LeadPayload = {
  * Lead intake endpoint.
  * ----------------------------------------------------------------------------
  * Delivers each submission to whichever destinations are configured via env:
- *   • LEAD_WEBHOOK_URL  → POST JSON (Zapier / Make / Jobber / HubSpot / n8n)
+ *   • LEAD_WEBHOOK_URL  → POST JSON (GoHighLevel / Zapier / Make / n8n)
  *   • RESEND_API_KEY    → email notification to LEAD_EMAIL_TO
- * If none are set, the lead is logged to the server console (dev-friendly) and
- * the request still succeeds, so the form never appears broken.
+ * Each destination gets one retry. If any still fails, an alert email goes to
+ * LEAD_ALERT_EMAIL_TO (or LEAD_EMAIL_TO). If NO destination accepted the lead,
+ * the visitor gets an error (502) so the form asks them to call, instead of a
+ * false "received". Logic lives in src/lib/leadDelivery.ts (tested).
+ * Locally with nothing configured the lead is logged and the request succeeds.
  */
 export async function POST(req: Request) {
   let body: LeadPayload;
@@ -80,117 +84,18 @@ export async function POST(req: Request) {
   // Photo stays out of the webhook payload (size); it rides along on the email.
   const photo = typeof body.photo === "string" && body.photo.startsWith("data:image/") ? body.photo : "";
 
-  const results = await Promise.allSettled([
-    forwardToWebhook({ ...lead, has_photo: photo ? "yes" : "no" }),
-    sendEmail(lead, photo),
-  ]);
+  const outcome = await deliverLead(lead, photo, {
+    fetch,
+    env: process.env,
+    siteName: site.name,
+  });
 
-  const delivered = results.some(
-    (r) => r.status === "fulfilled" && r.value === "sent"
-  );
-
-  if (!delivered) {
-    // No destinations configured (or all failed). Log so nothing is lost.
-    console.info("[lead] (no delivery destination configured)", lead);
+  if (!outcome.delivered) {
+    return NextResponse.json(
+      { ok: false, error: "We could not send your request. Please call or text us." },
+      { status: 502 }
+    );
   }
 
   return NextResponse.json({ ok: true });
-}
-
-async function forwardToWebhook(lead: object): Promise<"sent" | "skipped"> {
-  const url = process.env.LEAD_WEBHOOK_URL;
-  if (!url) return "skipped";
-
-  const res = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(process.env.LEAD_WEBHOOK_SECRET
-        ? { "X-Rally-Secret": process.env.LEAD_WEBHOOK_SECRET }
-        : {}),
-    },
-    body: JSON.stringify(lead),
-  });
-  if (!res.ok) throw new Error(`Webhook responded ${res.status}`);
-  return "sent";
-}
-
-async function sendEmail(lead: {
-  name: string;
-  phone: string;
-  email: string;
-  service: string;
-  zip: string;
-  address: string;
-  details: string;
-  source: string;
-  attribution: Record<string, string>;
-  sms_marketing_consent: string;
-  sms_informational_consent: string;
-  consent_timestamp: string;
-  consent_page: string;
-}, photo = ""): Promise<"sent" | "skipped"> {
-  const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.LEAD_EMAIL_TO;
-  const from = process.env.LEAD_EMAIL_FROM || "leads@rallyexteriorsolutions.com";
-  if (!apiKey || !to) return "skipped";
-
-  const attribution = Object.entries(lead.attribution)
-    .map(([k, v]) => `${k}: ${v}`)
-    .join("<br/>");
-
-  const html = `
-    <h2>New estimate request — ${site.name}</h2>
-    <table cellpadding="6" style="font-family:sans-serif;font-size:14px">
-      <tr><td><strong>Name</strong></td><td>${escapeHtml(lead.name)}</td></tr>
-      <tr><td><strong>Phone</strong></td><td><a href="tel:${escapeHtml(lead.phone)}">${escapeHtml(lead.phone)}</a></td></tr>
-      <tr><td><strong>Email</strong></td><td>${escapeHtml(lead.email) || "—"}</td></tr>
-      <tr><td><strong>Service</strong></td><td>${escapeHtml(lead.service)}</td></tr>
-      <tr><td><strong>ZIP</strong></td><td>${escapeHtml(lead.zip) || "—"}</td></tr>
-      <tr><td><strong>Address</strong></td><td>${escapeHtml(lead.address) || "—"}</td></tr>
-      <tr><td><strong>Photo</strong></td><td>${photo ? "Attached (front of home)" : "—"}</td></tr>
-      <tr><td><strong>Details</strong></td><td>${escapeHtml(lead.details) || "—"}</td></tr>
-      <tr><td><strong>Source</strong></td><td>${escapeHtml(lead.source)}</td></tr>
-      <tr><td><strong>SMS marketing consent</strong></td><td>${escapeHtml(lead.sms_marketing_consent)}</td></tr>
-      <tr><td><strong>SMS informational consent</strong></td><td>${escapeHtml(lead.sms_informational_consent)}</td></tr>
-      <tr><td><strong>Consent timestamp</strong></td><td>${escapeHtml(lead.consent_timestamp) || "—"}</td></tr>
-      <tr><td><strong>Consent page</strong></td><td>${escapeHtml(lead.consent_page) || "—"}</td></tr>
-    </table>
-    ${attribution ? `<p style="font-family:sans-serif;font-size:12px;color:#555">${attribution}</p>` : ""}
-  `;
-
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: `${site.name} <${from}>`,
-      to: [to],
-      reply_to: lead.email || undefined,
-      subject: `New Estimate Request: ${lead.name} — ${lead.service}`,
-      html,
-      ...(photo
-        ? {
-            attachments: [
-              {
-                filename: "front-of-home.jpg",
-                content: photo.replace(/^data:image\/\w+;base64,/, ""),
-              },
-            ],
-          }
-        : {}),
-    }),
-  });
-  if (!res.ok) throw new Error(`Resend responded ${res.status}`);
-  return "sent";
-}
-
-function escapeHtml(str: string): string {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 }
