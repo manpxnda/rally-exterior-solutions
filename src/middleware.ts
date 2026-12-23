@@ -6,9 +6,28 @@ import { NextRequest, NextResponse } from "next/server";
  *   /inventory  → INVENTORY_USER + INVENTORY_PASSWORD (falls back to the
  *                 dashboard credentials when not set)
  * Fails closed (503) if no credentials are configured for the area.
+ *
+ * One exception: /inventory/api/summary (the read-only summary Beacon reads)
+ * passes on `Authorization: Bearer <INVENTORY_READ_TOKEN>` instead of Basic
+ * Auth. The route checks the token again; a wrong or missing bearer falls back
+ * to the Basic Auth gate below, so nothing is more open than before.
  */
+function bearerMatches(header: string | null, expected: string | undefined): boolean {
+  if (!header || !expected || expected.length < 24 || !/^Bearer\s+\S+$/i.test(header)) return false;
+  const presented = header.replace(/^Bearer\s+/i, "").trim();
+  let diff = presented.length ^ expected.length;
+  for (let i = 0; i < Math.max(presented.length, expected.length); i++) diff |= (presented.charCodeAt(i) || 0) ^ (expected.charCodeAt(i) || 0);
+  return diff === 0;
+}
+
 export function middleware(req: NextRequest) {
   const isInventory = req.nextUrl.pathname.startsWith("/inventory");
+  if (req.nextUrl.pathname === "/inventory/api/summary" && bearerMatches(req.headers.get("authorization"), process.env.INVENTORY_READ_TOKEN)) {
+    const res = NextResponse.next();
+    res.headers.set("Cache-Control", "private, no-store");
+    res.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return res;
+  }
 
   const USER = isInventory
     ? process.env.INVENTORY_USER || process.env.DASHBOARD_USER

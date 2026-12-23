@@ -350,3 +350,11 @@ GoDaddy; Option B moves DNS to Vercel.
 
 Built for revenue, not vanity. Questions about the code live in inline comments
 throughout `src/` — start with `src/lib/site.ts` and `src/data/services.ts`.
+
+## Inventory summary for Beacon
+
+`GET /inventory/api/summary` returns a read-only summary of the inventory app's saved state for Beacon, the
+executive scorecard: counts, quantities, item names and dates per division, never a customer, an address or a cost
+(`src/lib/inventorySummary.ts`). It proves itself with `Authorization: Bearer <INVENTORY_READ_TOKEN>`; set that
+variable in Vercel to a long random string (32 characters or more) and give Beacon the same value. The Basic Auth
+gate in `src/middleware.ts` lets only that path through on a matching bearer. Tests: `npm run test:summary`.
